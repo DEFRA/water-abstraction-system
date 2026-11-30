@@ -1,12 +1,11 @@
 /**
  * Determines if a two-part tariff bill run is now empty (all licences removed) and if so what to do next
- * @module ProcessBillRunPostRemove
+ * @module ProcessBillRunPostRemoveService
  */
 
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
-import { timestampForPostgres } from 'water-abstraction-engine/lib/general.lib.js'
-
+import FetchBillRunDal from '../../../dal/bill-runs/review/fetch-bill-run.dal.js'
 import GenerateTwoPartTariffBillRunService from '../generate-two-part-tariff-bill-run.service.js'
+import UpdateStatusDal from '../../../dal/bill-runs/update-status.dal.js'
 
 /**
  * Determines if a two-part tariff bill run is now empty (all licences removed) and if so what to do next
@@ -26,7 +25,7 @@ import GenerateTwoPartTariffBillRunService from '../generate-two-part-tariff-bil
  * @returns {Promise<boolean>} true if it was the last review licence in the bill run, else false
  */
 export default async function processBillRunPostRemoveService(billRunId) {
-  const billRun = await _fetchBillRun(billRunId)
+  const billRun = await FetchBillRunDal(billRunId)
 
   const empty = billRun.reviewLicences.length === 0
 
@@ -37,23 +36,11 @@ export default async function processBillRunPostRemoveService(billRunId) {
   return empty
 }
 
-async function _fetchBillRun(billRunId) {
-  // We don't need all these fields for the logic in this service. But if we have to trigger the TPT supplementary
-  // generate service, then it will need an instance of the bill run with all this extra data.
-  return BillRunModel.query()
-    .findById(billRunId)
-    .select(['id', 'batchType'])
-    .withGraphFetched('reviewLicences')
-    .modifyGraph('reviewLicences', (reviewLicencesBuilder) => {
-      reviewLicencesBuilder.select(['id'])
-    })
-}
-
 async function _processEmptyBillRun(billRun) {
   // If it is a two-part tariff annual bill run, we only need to consider the licences that were matched and allocated,
   // and if all those have been removed then the bill run is empty.
   if (billRun.batchType === 'two_part_tariff') {
-    await BillRunModel.query().findById(billRun.id).patch({ status: 'empty', updatedAt: timestampForPostgres() })
+    await UpdateStatusDal(billRun.id, 'empty')
 
     return
   }

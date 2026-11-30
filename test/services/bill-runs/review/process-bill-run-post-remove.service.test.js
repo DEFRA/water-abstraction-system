@@ -1,31 +1,27 @@
 // Test framework
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+// Test helpers
+import { generateUUID } from 'water-abstraction-engine/test/generators.js'
+
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
+import * as FetchBillRunDal from '../../../../src/dal/bill-runs/review/fetch-bill-run.dal.js'
 import * as GenerateTwoPartTariffBillRunService from '../../../../src/services/bill-runs/generate-two-part-tariff-bill-run.service.js'
+import * as UpdateStatusDal from '../../../../src/dal/bill-runs/update-status.dal.js'
 
 // Thing under test
 import ProcessBillRunPostRemoveService from '../../../../src/services/bill-runs/review/process-bill-run-post-remove.service.js'
 
 describe('Bill Runs - Review - Process Bill Run Post Remove service', () => {
-  const billRunId = 'd4b76592-8f98-4064-892c-399ff83928f7'
+  const billRunId = generateUUID()
 
   let billRun
-  let billRunModifyGraphStub
-  let billRunPatchStub
+  let fetchBillRunDalStub
+  let updateStatusDalStub
 
   beforeEach(() => {
-    billRunModifyGraphStub = vi.fn()
-    billRunPatchStub = vi.fn().mockResolvedValue()
-
-    vi.spyOn(BillRunModel, 'query').mockReturnValue({
-      findById: vi.fn().mockReturnThis(),
-      modifyGraph: billRunModifyGraphStub,
-      patch: billRunPatchStub,
-      select: vi.fn().mockReturnThis(),
-      withGraphFetched: vi.fn().mockReturnThis()
-    })
+    fetchBillRunDalStub = vi.spyOn(FetchBillRunDal, 'default')
+    updateStatusDalStub = vi.spyOn(UpdateStatusDal, 'default').mockResolvedValue()
 
     vi.spyOn(GenerateTwoPartTariffBillRunService, 'default').mockResolvedValue()
   })
@@ -44,7 +40,7 @@ describe('Bill Runs - Review - Process Bill Run Post Remove service', () => {
         beforeEach(() => {
           billRun.reviewLicences = []
 
-          billRunModifyGraphStub.mockResolvedValue(billRun)
+          fetchBillRunDalStub.mockResolvedValue(billRun)
         })
 
         it('sets the status of the bill run to "empty" and returns "true"', async () => {
@@ -53,8 +49,8 @@ describe('Bill Runs - Review - Process Bill Run Post Remove service', () => {
           expect(result).toBe(true)
 
           // Check we set the bill run status
-          expect(billRunPatchStub).toHaveBeenCalledOnce()
-          expect(billRunPatchStub.mock.calls[0][0]).toMatchObject({ status: 'empty' })
+          expect(updateStatusDalStub).toHaveBeenCalledOnce()
+          expect(updateStatusDalStub).toHaveBeenCalledWith(billRunId, 'empty')
         })
 
         it('does not trigger the generate two-part tariff bill run process', async () => {
@@ -66,9 +62,9 @@ describe('Bill Runs - Review - Process Bill Run Post Remove service', () => {
 
       describe('and there are still licences to be reviewed', () => {
         beforeEach(() => {
-          billRun.reviewLicences = [{ id: '5662b6e6-674d-4803-855b-22ddf8fea53b' }]
+          billRun.reviewLicences = [{ id: generateUUID() }]
 
-          billRunModifyGraphStub.mockResolvedValue(billRun)
+          fetchBillRunDalStub.mockResolvedValue(billRun)
         })
 
         it('does not change the bill run status and returns "false"', async () => {
@@ -77,7 +73,7 @@ describe('Bill Runs - Review - Process Bill Run Post Remove service', () => {
           expect(result).toBe(false)
 
           // Check we not change the bill run status
-          expect(billRunPatchStub).not.toHaveBeenCalled()
+          expect(updateStatusDalStub).not.toHaveBeenCalled()
         })
 
         it('does not trigger the generate two-part tariff bill run process', async () => {
@@ -97,7 +93,7 @@ describe('Bill Runs - Review - Process Bill Run Post Remove service', () => {
         beforeEach(() => {
           billRun.reviewLicences = []
 
-          billRunModifyGraphStub.mockResolvedValue(billRun)
+          fetchBillRunDalStub.mockResolvedValue(billRun)
         })
 
         it('triggers the generate two-part tariff bill run process and returns "true"', async () => {
@@ -111,15 +107,15 @@ describe('Bill Runs - Review - Process Bill Run Post Remove service', () => {
         it('does change the status of the bill run to "empty"', async () => {
           await ProcessBillRunPostRemoveService(billRunId)
 
-          expect(billRunPatchStub).not.toHaveBeenCalled()
+          expect(updateStatusDalStub).not.toHaveBeenCalled()
         })
       })
 
       describe('and there are still licences to be reviewed', () => {
         beforeEach(() => {
-          billRun.reviewLicences = [{ id: '5662b6e6-674d-4803-855b-22ddf8fea53b' }]
+          billRun.reviewLicences = [{ id: generateUUID() }]
 
-          billRunModifyGraphStub.mockResolvedValue(billRun)
+          fetchBillRunDalStub.mockResolvedValue(billRun)
         })
 
         it('does not trigger the generate two-part tariff bill run process and returns "false"', async () => {
@@ -133,7 +129,7 @@ describe('Bill Runs - Review - Process Bill Run Post Remove service', () => {
         it('does change the status of the bill run', async () => {
           await ProcessBillRunPostRemoveService(billRunId)
 
-          expect(billRunPatchStub).not.toHaveBeenCalled()
+          expect(updateStatusDalStub).not.toHaveBeenCalled()
         })
       })
     })
