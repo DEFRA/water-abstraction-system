@@ -10,7 +10,7 @@ import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 
 // Things we need to stub
 import DatabaseConfig from 'water-abstraction-engine/config/database.config.js'
-import * as FetchBillRunLicencesService from '../../../../src/services/bill-runs/review/fetch-bill-run-licences.service.js'
+import * as FetchBillRunLicencesDal from '../../../../src/dal/bill-runs/review/fetch-bill-run-licences.dal.js'
 
 // Thing under test
 import ViewReviewService from '../../../../src/services/bill-runs/review/view-review.service.js'
@@ -61,7 +61,7 @@ describe('Bill Runs - Review - View Review Service', () => {
         }
       }
 
-      vi.spyOn(FetchBillRunLicencesService, 'default').mockResolvedValue(fetchData)
+      vi.spyOn(FetchBillRunLicencesDal, 'default').mockResolvedValue(fetchData)
 
       notification = {
         text: 'Licence 1/11/11/*11/1111 removed from the bill run.',
@@ -134,7 +134,7 @@ describe('Bill Runs - Review - View Review Service', () => {
         licences: { results: [], total: 0 }
       }
 
-      vi.spyOn(FetchBillRunLicencesService, 'default').mockResolvedValue(fetchData)
+      vi.spyOn(FetchBillRunLicencesDal, 'default').mockResolvedValue(fetchData)
 
       yarStub = YarStub()
       yarStub.flash.mockReturnValue([])
