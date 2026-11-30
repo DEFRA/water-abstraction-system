@@ -6,8 +6,8 @@ import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 import BillRunsReviewFixture from '../../../support/fixtures/bill-runs-review.fixture.js'
 
 // Things we need to stub
-import ReviewChargeElementModel from 'water-abstraction-engine/models/review-charge-element.model.js'
 import * as FetchReviewChargeElementDal from '../../../../src/dal/bill-runs/review/fetch-review-charge-element.dal.js'
+import * as UpdateReviewChargeElementDal from '../../../../src/dal/bill-runs/review/update-review-charge-element.dal.js'
 
 // Thing under test
 import SubmitEditService from '../../../../src/services/bill-runs/review/submit-edit.service.js'
@@ -16,8 +16,8 @@ describe('Bill Runs - Review - Submit Edit Service', () => {
   const elementIndex = 1
 
   let payload
-  let patchStub
   let reviewChargeElement
+  let updateReviewChargeElementDalStub
   let yarStub
 
   beforeEach(() => {
@@ -25,11 +25,7 @@ describe('Bill Runs - Review - Submit Edit Service', () => {
 
     vi.spyOn(FetchReviewChargeElementDal, 'default').mockResolvedValue(reviewChargeElement)
 
-    patchStub = vi.fn().mockResolvedValue()
-    vi.spyOn(ReviewChargeElementModel, 'query').mockReturnValue({
-      findById: vi.fn().mockReturnThis(),
-      patch: patchStub
-    })
+    updateReviewChargeElementDalStub = vi.spyOn(UpdateReviewChargeElementDal, 'default').mockResolvedValue()
 
     yarStub = YarStub()
   })
@@ -49,9 +45,7 @@ describe('Bill Runs - Review - Submit Edit Service', () => {
           const result = await SubmitEditService(reviewChargeElement.id, elementIndex, yarStub, payload)
 
           // Check we save the change
-          const [patchObject] = patchStub.mock.calls[0]
-
-          expect(patchObject).toEqual({ amendedAllocated: 25 })
+          expect(updateReviewChargeElementDalStub).toHaveBeenCalledWith(25, reviewChargeElement.id)
 
           // Check we add the flash message
           const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
@@ -73,9 +67,7 @@ describe('Bill Runs - Review - Submit Edit Service', () => {
           const result = await SubmitEditService(reviewChargeElement.id, elementIndex, yarStub, payload)
 
           // Check we save the change
-          const [patchObject] = patchStub.mock.calls[0]
-
-          expect(patchObject).toEqual({ amendedAllocated: 12 })
+          expect(updateReviewChargeElementDalStub).toHaveBeenCalledWith(12, reviewChargeElement.id)
 
           // Check we add the flash message
           const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
@@ -99,7 +91,7 @@ describe('Bill Runs - Review - Submit Edit Service', () => {
           const result = await SubmitEditService(reviewChargeElement.id, elementIndex, yarStub, payload)
 
           // Check we didn't save
-          expect(patchStub).not.toHaveBeenCalled()
+          expect(updateReviewChargeElementDalStub).not.toHaveBeenCalled()
 
           // Check we didn't add the flash message
           expect(yarStub.flash).not.toHaveBeenCalled()
@@ -140,7 +132,7 @@ describe('Bill Runs - Review - Submit Edit Service', () => {
           const result = await SubmitEditService(reviewChargeElement.id, elementIndex, yarStub, payload)
 
           // Check we didn't save
-          expect(patchStub).not.toHaveBeenCalled()
+          expect(updateReviewChargeElementDalStub).not.toHaveBeenCalled()
 
           // Check we didn't add the flash message
           expect(yarStub.flash).not.toHaveBeenCalled()
