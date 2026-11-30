@@ -9,7 +9,7 @@ import BillRunsReviewFixture from '../../../support/fixtures/bill-runs-review.fi
 import * as CreateLicenceSupplementaryYearService from '../../../../src/services/licences/supplementary/create-licence-supplementary-year.service.js'
 import * as FetchRemoveReviewLicenceDal from '../../../../src/dal/bill-runs/review/fetch-remove-review-licence.dal.js'
 import * as ProcessBillRunPostRemove from '../../../../src/services/bill-runs/review/process-bill-run-post-remove.service.js'
-import * as RemoveReviewLicenceService from '../../../../src/services/bill-runs/review/remove-review-licence.service.js'
+import * as RemoveReviewLicenceDal from '../../../../src/dal/bill-runs/review/remove-review-licence.dal.js'
 import * as UnassignLicencesToBillRunDal from '../../../../src/dal/bill-runs/unassign-licences-to-bill-run.dal.js'
 
 // Thing under test
@@ -22,7 +22,7 @@ describe('Bill Runs - Review - Submit Remove service', () => {
   beforeEach(() => {
     removeReviewLicence = BillRunsReviewFixture.removeReviewLicence()
 
-    vi.spyOn(RemoveReviewLicenceService, 'default').mockResolvedValue()
+    vi.spyOn(RemoveReviewLicenceDal, 'default').mockResolvedValue()
 
     vi.spyOn(UnassignLicencesToBillRunDal, 'default').mockResolvedValue()
 
@@ -45,7 +45,7 @@ describe('Bill Runs - Review - Submit Remove service', () => {
         it('removes the review licence', async () => {
           await SubmitRemoveService(removeReviewLicence.id, yarStub)
 
-          expect(RemoveReviewLicenceService.default).toHaveBeenCalled()
+          expect(RemoveReviewLicenceDal.default).toHaveBeenCalled()
         })
 
         it('does not attempt to unassign the licence from the bill run', async () => {
@@ -93,7 +93,7 @@ describe('Bill Runs - Review - Submit Remove service', () => {
         it('removes the review licence', async () => {
           await SubmitRemoveService(removeReviewLicence.id, yarStub)
 
-          expect(RemoveReviewLicenceService.default).toHaveBeenCalled()
+          expect(RemoveReviewLicenceDal.default).toHaveBeenCalled()
         })
 
         it('does not attempt to unassign the licence from the bill run', async () => {
@@ -136,7 +136,7 @@ describe('Bill Runs - Review - Submit Remove service', () => {
         it('removes the review licence', async () => {
           await SubmitRemoveService(removeReviewLicence.id, yarStub)
 
-          expect(RemoveReviewLicenceService.default).toHaveBeenCalled()
+          expect(RemoveReviewLicenceDal.default).toHaveBeenCalled()
         })
 
         it('does attempt to unassign the licence from the bill run', async () => {
@@ -185,7 +185,7 @@ describe('Bill Runs - Review - Submit Remove service', () => {
         it('removes the review licence', async () => {
           await SubmitRemoveService(removeReviewLicence.id, yarStub)
 
-          expect(RemoveReviewLicenceService.default).toHaveBeenCalled()
+          expect(RemoveReviewLicenceDal.default).toHaveBeenCalled()
         })
 
         it('does attempt to unassign the licence from the bill run', async () => {

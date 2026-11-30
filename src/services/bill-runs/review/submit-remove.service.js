@@ -8,7 +8,7 @@ import { flashNotification } from 'water-abstraction-engine/lib/general.lib.js'
 import CreateLicenceSupplementaryYearService from '../../licences/supplementary/create-licence-supplementary-year.service.js'
 import FetchRemoveReviewLicenceDal from '../../../dal/bill-runs/review/fetch-remove-review-licence.dal.js'
 import ProcessBillRunPostRemove from './process-bill-run-post-remove.service.js'
-import RemoveReviewLicenceService from './remove-review-licence.service.js'
+import RemoveReviewLicenceDal from '../../../dal/bill-runs/review/remove-review-licence.dal.js'
 import UnassignLicencesToBillRunDal from '../../../dal/bill-runs/unassign-licences-to-bill-run.dal.js'
 
 /**
@@ -29,7 +29,7 @@ import UnassignLicencesToBillRunDal from '../../../dal/bill-runs/unassign-licenc
 export default async function submitRemoveService(reviewLicenceId, yar) {
   const reviewLicence = await FetchRemoveReviewLicenceDal(reviewLicenceId)
 
-  await RemoveReviewLicenceService(reviewLicenceId)
+  await RemoveReviewLicenceDal(reviewLicenceId)
 
   await _flagForSupplementaryBilling(reviewLicence)
 
