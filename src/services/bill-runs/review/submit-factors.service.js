@@ -7,7 +7,7 @@ import ReviewChargeReferenceModel from 'water-abstraction-engine/models/review-c
 
 import FactorsPresenter from '../../../presenters/bill-runs/review/factors.presenter.js'
 import FactorsValidator from '../../../validators/bill-runs/review/factors.validator.js'
-import FetchReviewChargeReferenceService from './fetch-review-charge-reference.service.js'
+import FetchReviewChargeReferenceDal from '../../../dal/bill-runs/review/fetch-review-charge-reference.dal.js'
 
 /**
  * Handles user submission for the review charge reference factors page
@@ -38,7 +38,7 @@ export default async function submitFactorsService(reviewChargeReferenceId, yar,
     return {}
   }
 
-  const reviewChargeReference = await FetchReviewChargeReferenceService(reviewChargeReferenceId)
+  const reviewChargeReference = await FetchReviewChargeReferenceDal(reviewChargeReferenceId)
   const pageData = FactorsPresenter(reviewChargeReference)
 
   return {

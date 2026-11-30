@@ -7,7 +7,7 @@ import ReviewChargeReferenceModel from 'water-abstraction-engine/models/review-c
 
 import AuthorisedPresenter from '../../../presenters/bill-runs/review/authorised.presenter.js'
 import AuthorisedValidator from '../../../validators/bill-runs/review/authorised.validator.js'
-import FetchReviewChargeReferenceService from './fetch-review-charge-reference.service.js'
+import FetchReviewChargeReferenceDal from '../../../dal/bill-runs/review/fetch-review-charge-reference.dal.js'
 
 /**
  * Orchestrates validating the data for the amend authorised volume page and patching the db value
@@ -29,7 +29,7 @@ export default async function submitAuthorisedService(reviewChargeReferenceId, y
     return {}
   }
 
-  const reviewChargeReference = await FetchReviewChargeReferenceService(reviewChargeReferenceId)
+  const reviewChargeReference = await FetchReviewChargeReferenceDal(reviewChargeReferenceId)
   const pageData = AuthorisedPresenter(reviewChargeReference)
 
   return {

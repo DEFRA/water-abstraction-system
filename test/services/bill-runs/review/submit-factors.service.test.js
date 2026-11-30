@@ -7,12 +7,12 @@ import BillRunsReviewFixture from '../../../support/fixtures/bill-runs-review.fi
 
 // Things we need to stub
 import ReviewChargeReferenceModel from 'water-abstraction-engine/models/review-charge-reference.model.js'
-import * as FetchReviewChargeReferenceService from '../../../../src/services/bill-runs/review/fetch-review-charge-reference.service.js'
+import * as FetchReviewChargeReferenceDal from '../../../../src/dal/bill-runs/review/fetch-review-charge-reference.dal.js'
 
 // Thing under test
 import SubmitFactorsService from '../../../../src/services/bill-runs/review/submit-factors.service.js'
 
-describe('Bill Runs Review - Submit Factors Service', () => {
+describe('Bill Runs - Review - Submit Factors Service', () => {
   let payload
   let patchStub
   let reviewChargeReference
@@ -21,7 +21,7 @@ describe('Bill Runs Review - Submit Factors Service', () => {
   beforeEach(() => {
     reviewChargeReference = BillRunsReviewFixture.reviewChargeReference()
 
-    vi.spyOn(FetchReviewChargeReferenceService, 'default').mockResolvedValue(reviewChargeReference)
+    vi.spyOn(FetchReviewChargeReferenceDal, 'default').mockResolvedValue(reviewChargeReference)
 
     patchStub = vi.fn().mockResolvedValue()
     vi.spyOn(ReviewChargeReferenceModel, 'query').mockReturnValue({

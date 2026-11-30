@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BillRunsReviewFixture from '../../../support/fixtures/bill-runs-review.fixture.js'
 
 // Things we need to stub
-import * as FetchReviewChargeReferenceService from '../../../../src/services/bill-runs/review/fetch-review-charge-reference.service.js'
+import * as FetchReviewChargeReferenceDal from '../../../../src/dal/bill-runs/review/fetch-review-charge-reference.dal.js'
 
 // Thing under test
 import ViewAuthorisedService from '../../../../src/services/bill-runs/review/view-authorised.service.js'
@@ -16,7 +16,7 @@ describe('Bill Runs - Review - View Authorised Service', () => {
   beforeEach(() => {
     reviewChargeReference = BillRunsReviewFixture.reviewChargeReference()
 
-    vi.spyOn(FetchReviewChargeReferenceService, 'default').mockResolvedValue(reviewChargeReference)
+    vi.spyOn(FetchReviewChargeReferenceDal, 'default').mockResolvedValue(reviewChargeReference)
   })
 
   afterEach(() => {

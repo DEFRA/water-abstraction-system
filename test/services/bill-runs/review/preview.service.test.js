@@ -10,14 +10,14 @@ import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 
 // Things we need to stub
 import * as CalculateChargeRequest from '../../../../src/requests/charging-module/calculate-charge.request.js'
-import * as FetchReviewChargeReferenceService from '../../../../src/services/bill-runs/review/fetch-review-charge-reference.service.js'
+import * as FetchReviewChargeReferenceDal from '../../../../src/dal/bill-runs/review/fetch-review-charge-reference.dal.js'
 
 // Thing under test
 import PreviewService from '../../../../src/services/bill-runs/review/preview.service.js'
 
 const { HTTP_STATUS_OK, HTTP_STATUS_UNPROCESSABLE_ENTITY } = http2.constants
 
-describe('Bill Runs Review - Preview service', () => {
+describe('Bill Runs - Review - Preview service', () => {
   let calculateChargeRequestStub
   let reviewChargeReference
   let yarStub
@@ -37,7 +37,7 @@ describe('Bill Runs Review - Preview service', () => {
       beforeEach(() => {
         reviewChargeReference.reviewChargeElements[0].amendedAllocated = 9.092
 
-        vi.spyOn(FetchReviewChargeReferenceService, 'default').mockResolvedValue(reviewChargeReference)
+        vi.spyOn(FetchReviewChargeReferenceDal, 'default').mockResolvedValue(reviewChargeReference)
       })
 
       describe('and the request to the Charging Module API succeeds', () => {
@@ -188,7 +188,7 @@ describe('Bill Runs Review - Preview service', () => {
 
     describe('for a review charge reference with a total allocation that is 0', () => {
       beforeEach(() => {
-        vi.spyOn(FetchReviewChargeReferenceService, 'default').mockResolvedValue(reviewChargeReference)
+        vi.spyOn(FetchReviewChargeReferenceDal, 'default').mockResolvedValue(reviewChargeReference)
 
         calculateChargeRequestStub = vi.spyOn(CalculateChargeRequest, 'default').mockResolvedValue()
       })

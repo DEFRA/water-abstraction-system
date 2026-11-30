@@ -14,9 +14,9 @@ import ReviewChargeVersionHelper from 'water-abstraction-engine/test/helpers/rev
 import ReviewLicenceHelper from 'water-abstraction-engine/test/helpers/review-licence.helper.js'
 
 // Thing under test
-import FetchReviewChargeReferenceService from '../../../../src/services/bill-runs/review/fetch-review-charge-reference.service.js'
+import FetchReviewChargeReferenceDal from '../../../../src/dal/bill-runs/review/fetch-review-charge-reference.dal.js'
 
-describe('Bill Runs Review - Fetch Review Charge Reference service', () => {
+describe('Bill Runs - Review - Fetch Review Charge Reference dal', () => {
   let billRun
   let chargeCategory
   let chargeElement
@@ -59,7 +59,7 @@ describe('Bill Runs Review - Fetch Review Charge Reference service', () => {
 
   describe('when a matching review charge reference exists', () => {
     it('returns the match', async () => {
-      const result = await FetchReviewChargeReferenceService(reviewChargeReference.id)
+      const result = await FetchReviewChargeReferenceDal(reviewChargeReference.id)
 
       expect(result).toEqual({
         abatementAgreement: 1,
@@ -112,7 +112,7 @@ describe('Bill Runs Review - Fetch Review Charge Reference service', () => {
 
   describe('when no matching review charge reference exists', () => {
     it('returns nothing', async () => {
-      const result = await FetchReviewChargeReferenceService('dfa47d48-0c98-4707-a5b8-820eb16c1dfd')
+      const result = await FetchReviewChargeReferenceDal('dfa47d48-0c98-4707-a5b8-820eb16c1dfd')
 
       expect(result).toBeUndefined()
     })
