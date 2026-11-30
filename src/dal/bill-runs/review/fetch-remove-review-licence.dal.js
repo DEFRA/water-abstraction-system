@@ -1,6 +1,6 @@
 /**
  * Fetches the selected review licence instance and related data for the two-part tariff remove review licence page
- * @module FetchRemoveReviewLicenceService
+ * @module FetchRemoveReviewLicenceDal
  */
 
 import ReviewLicenceModel from 'water-abstraction-engine/models/review-licence.model.js'
@@ -13,11 +13,7 @@ import ReviewLicenceModel from 'water-abstraction-engine/models/review-licence.m
  * @returns {module:ReviewLicenceModel} the matching `ReviewLicenceModel` instance and related data needed for the
  * two-part tariff remove review licence page
  */
-export default async function fetchRemoveReviewLicenceService(reviewLicenceId) {
-  return _fetch(reviewLicenceId)
-}
-
-async function _fetch(reviewLicenceId) {
+export default async function fetchRemoveReviewLicenceDal(reviewLicenceId) {
   return ReviewLicenceModel.query()
     .findById(reviewLicenceId)
     .select(['id', 'licenceId', 'licenceRef'])

@@ -3,7 +3,7 @@
  * @module ViewRemoveService
  */
 
-import FetchRemoveReviewLicenceService from './fetch-remove-review-licence.service.js'
+import FetchRemoveReviewLicenceDal from '../../../dal/bill-runs/review/fetch-remove-review-licence.dal.js'
 import RemovePresenter from '../../../presenters/bill-runs/review/remove.presenter.js'
 
 /**
@@ -14,7 +14,7 @@ import RemovePresenter from '../../../presenters/bill-runs/review/remove.present
  * @returns {Promise<object>} The data formatted for the view template
  */
 export default async function viewRemoveService(reviewLicenceId) {
-  const reviewLicence = await FetchRemoveReviewLicenceService(reviewLicenceId)
+  const reviewLicence = await FetchRemoveReviewLicenceDal(reviewLicenceId)
 
   const pageData = RemovePresenter(reviewLicence)
 
