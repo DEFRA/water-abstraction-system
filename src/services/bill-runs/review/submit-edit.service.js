@@ -3,11 +3,10 @@
  * @module SubmitEditService
  */
 
-import ReviewChargeElementModel from 'water-abstraction-engine/models/review-charge-element.model.js'
-
 import EditPresenter from '../../../presenters/bill-runs/review/edit.presenter.js'
 import EditValidator from '../../../validators/bill-runs/review/edit.validator.js'
 import FetchReviewChargeElementDal from '../../../dal/bill-runs/review/fetch-review-charge-element.dal.js'
+import UpdateReviewChargeElementDal from '../../../dal/bill-runs/review/update-review-charge-element.dal.js'
 
 /**
  * Orchestrates validating the data for the amend billable returns page and patching the db value
@@ -42,10 +41,12 @@ export default async function submitEditService(reviewChargeElementId, elementIn
   }
 }
 
-function _save(reviewChargeElementId, payload) {
-  const volume = payload.quantityOptions === 'customQuantity' ? payload.customQuantity : payload.quantityOptions
+async function _save(reviewChargeElementId, payload) {
+  const { customQuantity, quantityOptions } = payload
 
-  return ReviewChargeElementModel.query().findById(reviewChargeElementId).patch({ amendedAllocated: volume })
+  const amendedAllocated = quantityOptions === 'customQuantity' ? customQuantity : quantityOptions
+
+  await UpdateReviewChargeElementDal({ amendedAllocated }, reviewChargeElementId)
 }
 
 function _validate(payload) {

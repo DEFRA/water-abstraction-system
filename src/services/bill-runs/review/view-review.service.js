@@ -7,7 +7,7 @@ import PaginatorPresenter from 'water-abstraction-engine/presenters/paginator.pr
 import { readFlashNotification } from 'water-abstraction-engine/lib/general.lib.js'
 import { processSavedFilters } from 'water-abstraction-engine/lib/submit-page.lib.js'
 
-import FetchBillRunLicencesService from './fetch-bill-run-licences.service.js'
+import FetchBillRunLicencesDal from '../../../dal/bill-runs/review/fetch-bill-run-licences.dal.js'
 import ReviewPresenter from '../../../presenters/bill-runs/review/review.presenter.js'
 
 /**
@@ -23,7 +23,7 @@ export default async function viewReviewService(id, yar, page) {
   const filterKey = `review-${id}`
   const filters = _filters(yar, filterKey)
 
-  const { billRun, licences } = await FetchBillRunLicencesService(id, filters, page)
+  const { billRun, licences } = await FetchBillRunLicencesDal(id, filters, page)
 
   const notification = readFlashNotification(yar)
 

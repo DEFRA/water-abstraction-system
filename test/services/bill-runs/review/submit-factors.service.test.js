@@ -6,28 +6,24 @@ import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 import BillRunsReviewFixture from '../../../support/fixtures/bill-runs-review.fixture.js'
 
 // Things we need to stub
-import ReviewChargeReferenceModel from 'water-abstraction-engine/models/review-charge-reference.model.js'
-import * as FetchReviewChargeReferenceService from '../../../../src/services/bill-runs/review/fetch-review-charge-reference.service.js'
+import * as FetchReviewChargeReferenceDal from '../../../../src/dal/bill-runs/review/fetch-review-charge-reference.dal.js'
+import * as UpdateReviewChargeReferenceDal from '../../../../src/dal/bill-runs/review/update-review-charge-reference.dal.js'
 
 // Thing under test
 import SubmitFactorsService from '../../../../src/services/bill-runs/review/submit-factors.service.js'
 
-describe('Bill Runs Review - Submit Factors Service', () => {
+describe('Bill Runs - Review - Submit Factors Service', () => {
   let payload
-  let patchStub
   let reviewChargeReference
+  let updateReviewChargeReferenceDalStub
   let yarStub
 
   beforeEach(() => {
     reviewChargeReference = BillRunsReviewFixture.reviewChargeReference()
 
-    vi.spyOn(FetchReviewChargeReferenceService, 'default').mockResolvedValue(reviewChargeReference)
+    vi.spyOn(FetchReviewChargeReferenceDal, 'default').mockResolvedValue(reviewChargeReference)
 
-    patchStub = vi.fn().mockResolvedValue()
-    vi.spyOn(ReviewChargeReferenceModel, 'query').mockReturnValue({
-      findById: vi.fn().mockReturnThis(),
-      patch: patchStub
-    })
+    updateReviewChargeReferenceDalStub = vi.spyOn(UpdateReviewChargeReferenceDal, 'default').mockResolvedValue()
 
     yarStub = YarStub()
   })
@@ -46,9 +42,10 @@ describe('Bill Runs Review - Submit Factors Service', () => {
         const result = await SubmitFactorsService(reviewChargeReference.id, yarStub, payload)
 
         // Check we save the change
-        const [patchObject] = patchStub.mock.calls[0]
-
-        expect(patchObject).toEqual({ amendedAggregate: 0.5, amendedChargeAdjustment: 0.5 })
+        expect(updateReviewChargeReferenceDalStub).toHaveBeenCalledWith(
+          { amendedAggregate: 0.5, amendedChargeAdjustment: 0.5 },
+          reviewChargeReference.id
+        )
 
         // Check we add the flash message
         const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
@@ -70,7 +67,7 @@ describe('Bill Runs Review - Submit Factors Service', () => {
         const result = await SubmitFactorsService(reviewChargeReference.id, yarStub, payload)
 
         // Check we didn't save
-        expect(patchStub).not.toHaveBeenCalled()
+        expect(updateReviewChargeReferenceDalStub).not.toHaveBeenCalled()
 
         // Check we didn't add the flash message
         expect(yarStub.flash).not.toHaveBeenCalled()

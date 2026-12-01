@@ -1,6 +1,6 @@
 /**
  * Fetches bill run and licences data for two-part-tariff billing review
- * @module FetchBillRunLicencesService
+ * @module FetchBillRunLicencesDal
  */
 
 import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
@@ -28,7 +28,7 @@ import { twoPartTariffReviewIssues } from 'water-abstraction-engine/lib/static-l
  * @returns {Promise<object>} An object containing the billRun data and an array of licences for the bill run that match
  * the selected page in the data. Also included is any data that has been used to filter the results
  */
-export default async function fetchBillRunLicencesService(id, filters, page = '1') {
+export default async function fetchBillRunLicencesDal(id, filters, page = '1') {
   const billRun = await _fetchBillRun(id)
   const licences = await _fetchBillRunLicences(id, filters, page)
 

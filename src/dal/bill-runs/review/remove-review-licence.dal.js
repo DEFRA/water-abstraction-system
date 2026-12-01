@@ -1,6 +1,6 @@
 /**
  * Deletes all data relating to a review licence from the review tables
- * @module RemoveReviewLicenceService
+ * @module RemoveReviewLicenceDal
  */
 
 import { db } from 'water-abstraction-engine/db/db.js'
@@ -10,7 +10,7 @@ import { db } from 'water-abstraction-engine/db/db.js'
  *
  * @param {string} reviewLicenceId - The UUID of the review licence that is being removed from the bill run
  */
-export default async function removeReviewLicenceService(reviewLicenceId) {
+export default async function removeReviewLicenceDal(reviewLicenceId) {
   await _removeChargeElementReturns(reviewLicenceId)
   await _removeReturns(reviewLicenceId)
   await _removeChargeElements(reviewLicenceId)

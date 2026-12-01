@@ -6,7 +6,7 @@
 import { formatChargingModuleDate, formatMoney } from 'water-abstraction-engine/presenters/base.presenter.js'
 
 import CalculateChargeRequest from '../../../requests/charging-module/calculate-charge.request.js'
-import FetchReviewChargeReferenceService from './fetch-review-charge-reference.service.js'
+import FetchReviewChargeReferenceDal from '../../../dal/bill-runs/review/fetch-review-charge-reference.dal.js'
 
 /**
  * Calculates the charge for a charge reference for preview by a user on the review charge reference page
@@ -24,7 +24,7 @@ import FetchReviewChargeReferenceService from './fetch-review-charge-reference.s
  * @param {object} yar - The Hapi `request.yar` session manager passed on by the controller
  */
 export default async function previewService(reviewChargeReferenceId, yar) {
-  const reviewChargeReference = await FetchReviewChargeReferenceService(reviewChargeReferenceId)
+  const reviewChargeReference = await FetchReviewChargeReferenceDal(reviewChargeReferenceId)
   const transaction = _transaction(reviewChargeReference)
 
   const result = await _calculateCharge(transaction)

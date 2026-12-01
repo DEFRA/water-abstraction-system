@@ -1,6 +1,6 @@
 /**
  * Fetches the selected review charge reference instance and related data for the 2PT review charge reference pages
- * @module FetchReviewChargeReferenceService
+ * @module FetchReviewChargeReferenceDal
  */
 
 import Objection from 'water-abstraction-engine/wrappers/objection.wrapper.js'
@@ -17,11 +17,7 @@ import ReviewChargeReferenceModel from 'water-abstraction-engine/models/review-c
  * @returns {module:ReviewChargeReferenceModel} the matching `ReviewChargeReferenceModel` instance and related data
  * needed for the two-part tariff review charge reference page and sub-pages
  */
-export default async function fetchReviewChargeReferenceService(reviewChargeReferenceId) {
-  return _fetch(reviewChargeReferenceId)
-}
-
-async function _fetch(reviewChargeReferenceId) {
+export default async function fetchReviewChargeReferenceDal(reviewChargeReferenceId) {
   return ReviewChargeReferenceModel.query()
     .findById(reviewChargeReferenceId)
     .select([

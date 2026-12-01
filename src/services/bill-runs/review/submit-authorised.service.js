@@ -3,11 +3,10 @@
  * @module SubmitAuthorisedService
  */
 
-import ReviewChargeReferenceModel from 'water-abstraction-engine/models/review-charge-reference.model.js'
-
 import AuthorisedPresenter from '../../../presenters/bill-runs/review/authorised.presenter.js'
 import AuthorisedValidator from '../../../validators/bill-runs/review/authorised.validator.js'
-import FetchReviewChargeReferenceService from './fetch-review-charge-reference.service.js'
+import FetchReviewChargeReferenceDal from '../../../dal/bill-runs/review/fetch-review-charge-reference.dal.js'
+import UpdateReviewChargeReferenceDal from '../../../dal/bill-runs/review/update-review-charge-reference.dal.js'
 
 /**
  * Orchestrates validating the data for the amend authorised volume page and patching the db value
@@ -22,28 +21,29 @@ import FetchReviewChargeReferenceService from './fetch-review-charge-reference.s
 export default async function submitAuthorisedService(reviewChargeReferenceId, yar, payload) {
   const validationResult = _validate(payload)
 
+  const { amendedAuthorisedVolume } = payload
+
   if (!validationResult) {
-    await _save(reviewChargeReferenceId, payload)
+    await _save(amendedAuthorisedVolume, reviewChargeReferenceId)
+
     yar.flash('banner', 'The authorised volume for this licence have been updated')
 
     return {}
   }
 
-  const reviewChargeReference = await FetchReviewChargeReferenceService(reviewChargeReferenceId)
+  const reviewChargeReference = await FetchReviewChargeReferenceDal(reviewChargeReferenceId)
   const pageData = AuthorisedPresenter(reviewChargeReference)
 
   return {
     activeNavBar: 'bill-runs',
-    amendedAuthorisedVolume: payload.amendedAuthorisedVolume,
+    amendedAuthorisedVolume,
     error: validationResult,
     ...pageData
   }
 }
 
-async function _save(reviewChargeReferenceId, payload) {
-  return ReviewChargeReferenceModel.query()
-    .findById(reviewChargeReferenceId)
-    .patch({ amendedAuthorisedVolume: payload.amendedAuthorisedVolume })
+async function _save(amendedAuthorisedVolume, reviewChargeReferenceId) {
+  await UpdateReviewChargeReferenceDal({ amendedAuthorisedVolume }, reviewChargeReferenceId)
 }
 
 function _validate(payload) {

@@ -7,9 +7,9 @@ import BillRunsReviewFixture from '../../../support/fixtures/bill-runs-review.fi
 
 // Things we need to stub
 import * as CreateLicenceSupplementaryYearService from '../../../../src/services/licences/supplementary/create-licence-supplementary-year.service.js'
-import * as FetchRemoveReviewLicenceService from '../../../../src/services/bill-runs/review/fetch-remove-review-licence.service.js'
+import * as FetchRemoveReviewLicenceDal from '../../../../src/dal/bill-runs/review/fetch-remove-review-licence.dal.js'
 import * as ProcessBillRunPostRemove from '../../../../src/services/bill-runs/review/process-bill-run-post-remove.service.js'
-import * as RemoveReviewLicenceService from '../../../../src/services/bill-runs/review/remove-review-licence.service.js'
+import * as RemoveReviewLicenceDal from '../../../../src/dal/bill-runs/review/remove-review-licence.dal.js'
 import * as UnassignLicencesToBillRunDal from '../../../../src/dal/bill-runs/unassign-licences-to-bill-run.dal.js'
 
 // Thing under test
@@ -22,7 +22,7 @@ describe('Bill Runs - Review - Submit Remove service', () => {
   beforeEach(() => {
     removeReviewLicence = BillRunsReviewFixture.removeReviewLicence()
 
-    vi.spyOn(RemoveReviewLicenceService, 'default').mockResolvedValue()
+    vi.spyOn(RemoveReviewLicenceDal, 'default').mockResolvedValue()
 
     vi.spyOn(UnassignLicencesToBillRunDal, 'default').mockResolvedValue()
 
@@ -38,14 +38,14 @@ describe('Bill Runs - Review - Submit Remove service', () => {
     describe('and the bill run is two-part tariff annual', () => {
       describe('and this is not the last licence in the bill run', () => {
         beforeEach(() => {
-          vi.spyOn(FetchRemoveReviewLicenceService, 'default').mockResolvedValue(removeReviewLicence)
+          vi.spyOn(FetchRemoveReviewLicenceDal, 'default').mockResolvedValue(removeReviewLicence)
           vi.spyOn(ProcessBillRunPostRemove, 'default').mockResolvedValue(false)
         })
 
         it('removes the review licence', async () => {
           await SubmitRemoveService(removeReviewLicence.id, yarStub)
 
-          expect(RemoveReviewLicenceService.default).toHaveBeenCalled()
+          expect(RemoveReviewLicenceDal.default).toHaveBeenCalled()
         })
 
         it('does not attempt to unassign the licence from the bill run', async () => {
@@ -86,14 +86,14 @@ describe('Bill Runs - Review - Submit Remove service', () => {
 
       describe('and this is the last licence in the bill run', () => {
         beforeEach(() => {
-          vi.spyOn(FetchRemoveReviewLicenceService, 'default').mockResolvedValue(removeReviewLicence)
+          vi.spyOn(FetchRemoveReviewLicenceDal, 'default').mockResolvedValue(removeReviewLicence)
           vi.spyOn(ProcessBillRunPostRemove, 'default').mockResolvedValue(true)
         })
 
         it('removes the review licence', async () => {
           await SubmitRemoveService(removeReviewLicence.id, yarStub)
 
-          expect(RemoveReviewLicenceService.default).toHaveBeenCalled()
+          expect(RemoveReviewLicenceDal.default).toHaveBeenCalled()
         })
 
         it('does not attempt to unassign the licence from the bill run', async () => {
@@ -129,14 +129,14 @@ describe('Bill Runs - Review - Submit Remove service', () => {
       describe('and this is not the last licence in the bill run', () => {
         beforeEach(() => {
           removeReviewLicence.billRun.batchType = 'two_part_supplementary'
-          vi.spyOn(FetchRemoveReviewLicenceService, 'default').mockResolvedValue(removeReviewLicence)
+          vi.spyOn(FetchRemoveReviewLicenceDal, 'default').mockResolvedValue(removeReviewLicence)
           vi.spyOn(ProcessBillRunPostRemove, 'default').mockResolvedValue(false)
         })
 
         it('removes the review licence', async () => {
           await SubmitRemoveService(removeReviewLicence.id, yarStub)
 
-          expect(RemoveReviewLicenceService.default).toHaveBeenCalled()
+          expect(RemoveReviewLicenceDal.default).toHaveBeenCalled()
         })
 
         it('does attempt to unassign the licence from the bill run', async () => {
@@ -178,14 +178,14 @@ describe('Bill Runs - Review - Submit Remove service', () => {
       describe('and this is the last licence in the bill run', () => {
         beforeEach(() => {
           removeReviewLicence.billRun.batchType = 'two_part_supplementary'
-          vi.spyOn(FetchRemoveReviewLicenceService, 'default').mockResolvedValue(removeReviewLicence)
+          vi.spyOn(FetchRemoveReviewLicenceDal, 'default').mockResolvedValue(removeReviewLicence)
           vi.spyOn(ProcessBillRunPostRemove, 'default').mockResolvedValue(true)
         })
 
         it('removes the review licence', async () => {
           await SubmitRemoveService(removeReviewLicence.id, yarStub)
 
-          expect(RemoveReviewLicenceService.default).toHaveBeenCalled()
+          expect(RemoveReviewLicenceDal.default).toHaveBeenCalled()
         })
 
         it('does attempt to unassign the licence from the bill run', async () => {

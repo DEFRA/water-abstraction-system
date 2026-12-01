@@ -2,27 +2,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
-import ReviewLicenceModel from 'water-abstraction-engine/models/review-licence.model.js'
 import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 import BillRunsReviewFixture from '../../../support/fixtures/bill-runs-review.fixture.js'
+
+// Things we need to stub
+import * as UpdateReviewLicenceDal from '../../../../src/dal/bill-runs/review/update-review-licence.dal.js'
 
 // Thing under test
 import SubmitReviewLicenceService from '../../../../src/services/bill-runs/review/submit-review-licence.service.js'
 
-describe('Bill Runs Review - Submit Review Licence Service', () => {
+describe('Bill Runs - Review - Submit Review Licence Service', () => {
   let payload
-  let patchStub
   let reviewLicence
+  let updateReviewLicenceDalStub
   let yarStub
 
   beforeEach(async () => {
     reviewLicence = BillRunsReviewFixture.reviewLicence()
 
-    patchStub = vi.fn().mockResolvedValue()
-    vi.spyOn(ReviewLicenceModel, 'query').mockReturnValue({
-      findById: vi.fn().mockReturnThis(),
-      patch: patchStub
-    })
+    updateReviewLicenceDalStub = vi.spyOn(UpdateReviewLicenceDal, 'default').mockResolvedValue()
 
     yarStub = YarStub()
   })
@@ -41,9 +39,7 @@ describe('Bill Runs Review - Submit Review Licence Service', () => {
         await SubmitReviewLicenceService(reviewLicence.id, yarStub, payload)
 
         // Check we save the status change
-        const [patchObject] = patchStub.mock.calls[0]
-
-        expect(patchObject).toEqual({ status: 'ready' })
+        expect(updateReviewLicenceDalStub).toHaveBeenCalledWith({ status: 'ready' }, reviewLicence.id)
 
         // Check we add the flash message
         const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
@@ -63,9 +59,7 @@ describe('Bill Runs Review - Submit Review Licence Service', () => {
           await SubmitReviewLicenceService(reviewLicence.id, yarStub, payload)
 
           // Check we save the status change
-          const [patchObject] = patchStub.mock.calls[0]
-
-          expect(patchObject).toEqual({ progress: true })
+          expect(updateReviewLicenceDalStub).toHaveBeenCalledWith({ progress: true }, reviewLicence.id)
 
           // Check we add the flash message
           const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
@@ -84,9 +78,7 @@ describe('Bill Runs Review - Submit Review Licence Service', () => {
           await SubmitReviewLicenceService(reviewLicence.id, yarStub, payload)
 
           // Check we save the status change
-          const [patchObject] = patchStub.mock.calls[0]
-
-          expect(patchObject).toEqual({ progress: false })
+          expect(updateReviewLicenceDalStub).toHaveBeenCalledWith({ progress: false }, reviewLicence.id)
 
           // Check we add the flash message
           const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]

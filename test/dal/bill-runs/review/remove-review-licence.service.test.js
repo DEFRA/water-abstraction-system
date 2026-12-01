@@ -16,9 +16,9 @@ import ReviewReturnHelper from 'water-abstraction-engine/test/helpers/review-ret
 import ReviewReturnModel from 'water-abstraction-engine/models/review-return.model.js'
 
 // Thing under test
-import RemoveReviewLicenceService from '../../../../src/services/bill-runs/review/remove-review-licence.service.js'
+import RemoveReviewLicenceDal from '../../../../src/dal/bill-runs/review/remove-review-licence.dal.js'
 
-describe('Bill Runs Review - Remove Review Licence service', () => {
+describe('Bill Runs - Review - Remove Review Licence dal', () => {
   describe('when called', () => {
     let reviewChargeElementId
     let reviewChargeElementReturnId
@@ -47,7 +47,7 @@ describe('Bill Runs Review - Remove Review Licence service', () => {
     })
 
     it('will remove the records relating to the review licence from the review tables', async () => {
-      await RemoveReviewLicenceService(reviewLicence.id)
+      await RemoveReviewLicenceDal(reviewLicence.id)
 
       expect(await ReviewLicenceModel.query().findById(reviewLicence.id)).toBeUndefined()
       expect(await ReviewReturnModel.query().findById(reviewReturnId)).toBeUndefined()

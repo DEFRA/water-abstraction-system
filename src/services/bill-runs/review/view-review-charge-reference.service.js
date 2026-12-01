@@ -3,7 +3,7 @@
  * @module ViewReviewChargeReferenceService
  */
 
-import FetchReviewChargeReferenceService from './fetch-review-charge-reference.service.js'
+import FetchReviewChargeReferenceDal from '../../../dal/bill-runs/review/fetch-review-charge-reference.dal.js'
 import ReviewChargeReferencePresenter from '../../../presenters/bill-runs/review/review-charge-reference.presenter.js'
 
 /**
@@ -16,7 +16,7 @@ import ReviewChargeReferencePresenter from '../../../presenters/bill-runs/review
  * bill run, charge reference and the charge adjustments
  */
 export default async function viewReviewChargeReferenceService(reviewChargeReferenceId, yar) {
-  const reviewChargeReference = await FetchReviewChargeReferenceService(reviewChargeReferenceId)
+  const reviewChargeReference = await FetchReviewChargeReferenceDal(reviewChargeReferenceId)
 
   const [bannerMessage] = yar.flash('banner')
   const [chargeMessage] = yar.flash('charge')
