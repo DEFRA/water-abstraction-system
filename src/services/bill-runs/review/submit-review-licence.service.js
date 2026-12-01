@@ -3,7 +3,7 @@
  * @module SubmitReviewLicenceService
  */
 
-import ReviewLicenceModel from 'water-abstraction-engine/models/review-licence.model.js'
+import UpdateReviewLicenceDal from '../../../dal/bill-runs/review/update-review-licence.dal.js'
 
 /**
  * Handles updating a review licence record when the progress or status buttons are clicked
@@ -26,7 +26,7 @@ export default async function submitReviewLicenceService(reviewLicenceId, yar, p
   // NOTE: The YarPlugin decorates the Hapi request object with a yar property. Yar is a session manager
   _bannerMessage(yar, parsedPayload)
 
-  await _update(reviewLicenceId, parsedPayload)
+  await _save(reviewLicenceId, parsedPayload)
 }
 
 function _bannerMessage(yar, parsedPayload) {
@@ -57,15 +57,15 @@ function _parsePayload(payload) {
   }
 }
 
-async function _update(reviewLicenceId, parsedPayload) {
+async function _save(reviewLicenceId, parsedPayload) {
   const { progress, status } = parsedPayload
-  const patch = {}
+  const dataToPatch = {}
 
   if (status) {
-    patch.status = status
+    dataToPatch.status = status
   } else {
-    patch.progress = progress
+    dataToPatch.progress = progress
   }
 
-  await ReviewLicenceModel.query().findById(reviewLicenceId).patch(patch)
+  await UpdateReviewLicenceDal(dataToPatch, reviewLicenceId)
 }
