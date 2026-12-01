@@ -2,20 +2,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
+import * as FetchBillRunDal from '../../../../src/dal/bill-runs/fetch-bill-run.dal.js'
+import * as UpdateStatusDal from '../../../../src/dal/bill-runs/update-status.dal.js'
 
 // Thing under test
 import SendBillBunService from '../../../../src/services/bill-runs/send/send-bill-run.service.js'
 
 describe('Bill Runs - Send Bill Run service', () => {
   let billRun
-  let queryStub
-  let billRunPatchStub
+  let fetchBillRunDalStub
+  let updateStatusDalStub
 
   beforeEach(() => {
-    billRunPatchStub = vi.fn().mockResolvedValue()
-
-    queryStub = vi.spyOn(BillRunModel, 'query').mockImplementation(() => {})
+    fetchBillRunDalStub = vi.spyOn(FetchBillRunDal, 'default').mockResolvedValue(undefined)
+    updateStatusDalStub = vi.spyOn(UpdateStatusDal, 'default').mockResolvedValue()
   })
 
   afterEach(() => {
@@ -27,24 +27,14 @@ describe('Bill Runs - Send Bill Run service', () => {
       beforeEach(() => {
         billRun = _billRun()
 
-        queryStub.mockReturnValueOnce({
-          findById: vi.fn().mockReturnThis(),
-          select: vi.fn().mockResolvedValue(billRun)
-        })
-
-        queryStub.mockReturnValueOnce({
-          findById: vi.fn().mockReturnThis(),
-          patch: billRunPatchStub
-        })
+        fetchBillRunDalStub.mockResolvedValue(billRun)
       })
 
       it('sets the status of the bill run to "sending"', async () => {
         await SendBillBunService(billRun.id)
 
         // Check we set the bill run status
-        const [patchObject] = billRunPatchStub.mock.calls[0]
-
-        expect(patchObject).toMatchObject({ status: 'sending' })
+        expect(updateStatusDalStub).toHaveBeenCalledWith(billRun.id, 'sending')
       })
 
       it('returns an instance of the bill run with its status set to "sending"', async () => {
@@ -59,17 +49,14 @@ describe('Bill Runs - Send Bill Run service', () => {
         billRun = _billRun()
         billRun.status = 'sent'
 
-        queryStub.mockReturnValueOnce({
-          findById: vi.fn().mockReturnThis(),
-          select: vi.fn().mockResolvedValue(billRun)
-        })
+        fetchBillRunDalStub.mockResolvedValue(billRun)
       })
 
       it('does not change the bill run status', async () => {
         await SendBillBunService(billRun.id)
 
         // Check we do not change the bill run status
-        expect(billRunPatchStub).not.toHaveBeenCalled()
+        expect(updateStatusDalStub).not.toHaveBeenCalled()
       })
 
       it('returns an instance of the bill run with its status unchanged', async () => {
