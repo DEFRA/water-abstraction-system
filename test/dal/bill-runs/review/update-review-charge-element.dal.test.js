@@ -20,7 +20,7 @@ describe('Bill Runs - Review - Update Review Charge Element dal', () => {
 
   describe('when called', () => {
     it('saves the amended allocated volume', async () => {
-      await UpdateReviewChargeElementDal(25, reviewChargeElement.id)
+      await UpdateReviewChargeElementDal({ amendedAllocated: 25 }, reviewChargeElement.id)
 
       const result = await reviewChargeElement.$query()
 

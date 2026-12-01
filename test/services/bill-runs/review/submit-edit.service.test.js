@@ -45,7 +45,10 @@ describe('Bill Runs - Review - Submit Edit Service', () => {
           const result = await SubmitEditService(reviewChargeElement.id, elementIndex, yarStub, payload)
 
           // Check we save the change
-          expect(updateReviewChargeElementDalStub).toHaveBeenCalledWith(25, reviewChargeElement.id)
+          expect(updateReviewChargeElementDalStub).toHaveBeenCalledWith(
+            { amendedAllocated: 25 },
+            reviewChargeElement.id
+          )
 
           // Check we add the flash message
           const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
@@ -67,7 +70,10 @@ describe('Bill Runs - Review - Submit Edit Service', () => {
           const result = await SubmitEditService(reviewChargeElement.id, elementIndex, yarStub, payload)
 
           // Check we save the change
-          expect(updateReviewChargeElementDalStub).toHaveBeenCalledWith(12, reviewChargeElement.id)
+          expect(updateReviewChargeElementDalStub).toHaveBeenCalledWith(
+            { amendedAllocated: 12 },
+            reviewChargeElement.id
+          )
 
           // Check we add the flash message
           const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]

@@ -44,9 +44,9 @@ export default async function submitEditService(reviewChargeElementId, elementIn
 async function _save(reviewChargeElementId, payload) {
   const { customQuantity, quantityOptions } = payload
 
-  const amendedAllocatedVolume = quantityOptions === 'customQuantity' ? customQuantity : quantityOptions
+  const amendedAllocated = quantityOptions === 'customQuantity' ? customQuantity : quantityOptions
 
-  await UpdateReviewChargeElementDal(amendedAllocatedVolume, reviewChargeElementId)
+  await UpdateReviewChargeElementDal({ amendedAllocated }, reviewChargeElementId)
 }
 
 function _validate(payload) {
