@@ -20,7 +20,7 @@ describe('Bill Runs - Review - Update Review Charge Reference dal', () => {
 
   describe('when called', () => {
     it('saves the amended authorised volume', async () => {
-      await UpdateReviewChargeReferenceDal('9.092', reviewChargeReference.id)
+      await UpdateReviewChargeReferenceDal({ amendedAuthorisedVolume: '9.092' }, reviewChargeReference.id)
 
       const result = await reviewChargeReference.$query()
 

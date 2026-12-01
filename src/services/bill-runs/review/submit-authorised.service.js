@@ -43,7 +43,7 @@ export default async function submitAuthorisedService(reviewChargeReferenceId, y
 }
 
 async function _save(amendedAuthorisedVolume, reviewChargeReferenceId) {
-  await UpdateReviewChargeReferenceDal(amendedAuthorisedVolume, reviewChargeReferenceId)
+  await UpdateReviewChargeReferenceDal({ amendedAuthorisedVolume }, reviewChargeReferenceId)
 }
 
 function _validate(payload) {

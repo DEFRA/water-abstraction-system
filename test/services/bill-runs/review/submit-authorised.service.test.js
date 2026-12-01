@@ -42,7 +42,10 @@ describe('Bill Runs - Review - Submit Authorised Service', () => {
         const result = await SubmitAuthorisedService(reviewChargeReference.id, yarStub, payload)
 
         // Check we save the change
-        expect(updateReviewChargeReferenceDalStub).toHaveBeenCalledWith('9.092', reviewChargeReference.id)
+        expect(updateReviewChargeReferenceDalStub).toHaveBeenCalledWith(
+          { amendedAuthorisedVolume: '9.092' },
+          reviewChargeReference.id
+        )
 
         // Check we add the flash message
         const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
