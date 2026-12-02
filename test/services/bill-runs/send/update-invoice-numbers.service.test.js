@@ -2,8 +2,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test framework dependencies
-import BillModel from 'water-abstraction-engine/models/bill.model.js'
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import ExpandedError from 'water-abstraction-engine/errors/expanded.error.js'
 
 // Things we need to stub
@@ -11,6 +9,8 @@ import GlobalNotifierStub from 'water-abstraction-engine/test/stubs/global-notif
 import * as ChargingModuleSendBillRunRequest from '../../../../src/requests/charging-module/send-bill-run.request.js'
 import * as ChargingModuleViewBillRunRequest from '../../../../src/requests/charging-module/view-bill-run.request.js'
 import * as UnflagBilledSupplementaryLicencesDal from '../../../../src/dal/bill-runs/unflag-billed-supplementary-licences.dal.js'
+import * as UpdateBillInvoiceNumberDal from '../../../../src/dal/bill-runs/send/update-bill-invoice-number.dal.js'
+import * as UpdateBillRunDal from '../../../../src/dal/bill-runs/send/update-bill-run.dal.js'
 
 // Thing under test
 import UpdateInvoiceNumbersService from '../../../../src/services/bill-runs/send/update-invoice-numbers.service.js'
@@ -20,8 +20,8 @@ describe('Bill Runs - Send - Update Invoice Numbers service', () => {
   let chargingModuleSendBillRunRequestStub
   let chargingModuleViewBillRunRequestStub
   let notifierStub
-  let billPatchStub
-  let billRunPatchStub
+  let updateBillInvoiceNumberDalStub
+  let updateBillRunDalStub
 
   beforeEach(async () => {
     chargingModuleSendBillRunRequestStub = vi
@@ -32,8 +32,8 @@ describe('Bill Runs - Send - Update Invoice Numbers service', () => {
       .mockImplementation(() => {})
     vi.spyOn(UnflagBilledSupplementaryLicencesDal, 'default').mockResolvedValue()
 
-    billPatchStub = vi.fn().mockResolvedValue()
-    billRunPatchStub = vi.fn().mockResolvedValue()
+    updateBillInvoiceNumberDalStub = vi.spyOn(UpdateBillInvoiceNumberDal, 'default').mockResolvedValue()
+    updateBillRunDalStub = vi.spyOn(UpdateBillRunDal, 'default').mockResolvedValue()
 
     // The service depends on GlobalNotifier to have been set. This happens in the GlobalNotifierPlugin
     // when the app starts up and the plugin is registered. As we're not creating an instance of Hapi server in this
@@ -67,16 +67,6 @@ describe('Bill Runs - Send - Update Invoice Numbers service', () => {
           },
           succeeded: true
         })
-
-        vi.spyOn(BillModel, 'query').mockReturnValue({
-          patch: billPatchStub.mockReturnThis(),
-          where: vi.fn().mockResolvedValue()
-        })
-
-        vi.spyOn(BillRunModel, 'query').mockReturnValue({
-          findById: vi.fn().mockReturnThis(),
-          patch: billRunPatchStub
-        })
       })
 
       it('sends a request to the Charging Module API to send its copy', async () => {
@@ -94,19 +84,24 @@ describe('Bill Runs - Send - Update Invoice Numbers service', () => {
       it('updates the bills with the Charging Module invoice numbers', async () => {
         await UpdateInvoiceNumbersService(billRun)
 
-        expect(billPatchStub).toHaveBeenCalledTimes(2)
-        expect(billPatchStub.mock.calls[0][0]).toEqual({ invoiceNumber: 'WAI1000429' })
-        expect(billPatchStub.mock.calls[1][0]).toEqual({ invoiceNumber: 'WAI1000428' })
+        expect(updateBillInvoiceNumberDalStub).toHaveBeenCalledTimes(2)
+        expect(updateBillInvoiceNumberDalStub).toHaveBeenNthCalledWith(
+          1,
+          '5cd23bed-efc3-4507-af1c-7009e3e4a69c',
+          'WAI1000429'
+        )
+        expect(updateBillInvoiceNumberDalStub).toHaveBeenNthCalledWith(
+          2,
+          'f7b4bbc1-bbac-41ec-ab3b-707a5315bac1',
+          'WAI1000428'
+        )
       })
 
       it('updates the bill run with the Charging Module transaction reference', async () => {
         await UpdateInvoiceNumbersService(billRun)
 
-        expect(billRunPatchStub).toHaveBeenCalledOnce()
-        expect(billRunPatchStub.mock.calls[0][0]).toMatchObject({
-          status: 'sent',
-          transactionFileReference: 'nalwi50031'
-        })
+        expect(updateBillRunDalStub).toHaveBeenCalledOnce()
+        expect(updateBillRunDalStub).toHaveBeenCalledWith(billRun.id, 'nalwi50031')
       })
 
       it('logs a "complete" message, the bill run passed in, and the time taken in milliseconds and seconds', async () => {
@@ -228,10 +223,7 @@ describe('Bill Runs - Send - Update Invoice Numbers service', () => {
           chargingModuleSendBillRunRequestStub.mockResolvedValue()
           chargingModuleViewBillRunRequestStub.mockResolvedValue()
 
-          vi.spyOn(BillModel, 'query').mockReturnValue({
-            patch: vi.fn().mockReturnThis(),
-            where: vi.fn().mockRejectedValue(new Error())
-          })
+          updateBillInvoiceNumberDalStub.mockRejectedValue(new Error())
         })
 
         it('does not throw an error', async () => {
@@ -256,14 +248,7 @@ describe('Bill Runs - Send - Update Invoice Numbers service', () => {
           chargingModuleSendBillRunRequestStub.mockResolvedValue()
           chargingModuleViewBillRunRequestStub.mockResolvedValue()
 
-          vi.spyOn(BillModel, 'query').mockReturnValue({
-            patch: vi.fn().mockReturnThis(),
-            where: vi.fn().mockResolvedValue()
-          })
-          vi.spyOn(BillRunModel, 'query').mockReturnValue({
-            findById: vi.fn().mockReturnThis(),
-            patch: vi.fn().mockRejectedValue(new Error())
-          })
+          updateBillRunDalStub.mockRejectedValue(new Error())
         })
 
         it('does not throw an error', async () => {

@@ -3,13 +3,13 @@
  * @module UpdateInvoiceNumbersService
  */
 
-import BillModel from 'water-abstraction-engine/models/bill.model.js'
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import ExpandedError from 'water-abstraction-engine/errors/expanded.error.js'
-import { calculateAndLogTimeTaken, timestampForPostgres } from 'water-abstraction-engine/lib/general.lib.js'
+import { calculateAndLogTimeTaken } from 'water-abstraction-engine/lib/general.lib.js'
 
 import SendBillRunRequest from '../../../requests/charging-module/send-bill-run.request.js'
 import UnflagBilledSupplementaryLicencesDal from '../../../dal/bill-runs/unflag-billed-supplementary-licences.dal.js'
+import UpdateBillInvoiceNumberDal from '../../../dal/bill-runs/send/update-bill-invoice-number.dal.js'
+import UpdateBillRunDal from '../../../dal/bill-runs/send/update-bill-run.dal.js'
 import ViewBillRunRequest from '../../../requests/charging-module/view-bill-run.request.js'
 
 /**
@@ -63,16 +63,14 @@ async function _updateBills(externalBillRun) {
   const { invoices } = externalBillRun
 
   for (const invoice of invoices) {
-    const { id, transactionReference: invoiceNumber } = invoice
+    const { id: externalId, transactionReference: invoiceNumber } = invoice
 
-    await BillModel.query().patch({ invoiceNumber }).where('externalId', id)
+    await UpdateBillInvoiceNumberDal(externalId, invoiceNumber)
   }
 }
 
 async function _updateBillRun(billRunId, externalBillRun) {
   const { transactionFileReference } = externalBillRun
 
-  return BillRunModel.query()
-    .findById(billRunId)
-    .patch({ status: 'sent', transactionFileReference, updatedAt: timestampForPostgres() })
+  await UpdateBillRunDal(billRunId, transactionFileReference)
 }
