@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BillRunHelper from 'water-abstraction-engine/test/helpers/bill-run.helper.js'
 
 // Thing under test
-import UpdateBillRunDal from '../../../../src/dal/bill-runs/send/update-bill-run.dal.js'
+import UpdateBillRunAsSentDal from '../../../../src/dal/bill-runs/send/update-bill-run-as-sent.dal.js'
 
-describe('Bill Runs - Send - Update Bill Run dal', () => {
+describe('Bill Runs - Send - Update Bill Run As Sent dal', () => {
   let billRun
   let today
 
@@ -27,7 +27,7 @@ describe('Bill Runs - Send - Update Bill Run dal', () => {
 
   describe('when called', () => {
     it('sets the status to "sent", saves the transaction file reference and updates the timestamp', async () => {
-      await UpdateBillRunDal(billRun.id, 'nalwi50031')
+      await UpdateBillRunAsSentDal(billRun.id, 'nalwi50031')
 
       const result = await billRun.$query()
 

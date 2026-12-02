@@ -10,7 +10,7 @@ import * as ChargingModuleSendBillRunRequest from '../../../../src/requests/char
 import * as ChargingModuleViewBillRunRequest from '../../../../src/requests/charging-module/view-bill-run.request.js'
 import * as UnflagBilledSupplementaryLicencesDal from '../../../../src/dal/bill-runs/unflag-billed-supplementary-licences.dal.js'
 import * as UpdateBillInvoiceNumberDal from '../../../../src/dal/bill-runs/send/update-bill-invoice-number.dal.js'
-import * as UpdateBillRunDal from '../../../../src/dal/bill-runs/send/update-bill-run.dal.js'
+import * as UpdateBillRunAsSentDal from '../../../../src/dal/bill-runs/send/update-bill-run-as-sent.dal.js'
 
 // Thing under test
 import UpdateInvoiceNumbersService from '../../../../src/services/bill-runs/send/update-invoice-numbers.service.js'
@@ -33,7 +33,7 @@ describe('Bill Runs - Send - Update Invoice Numbers service', () => {
     vi.spyOn(UnflagBilledSupplementaryLicencesDal, 'default').mockResolvedValue()
 
     updateBillInvoiceNumberDalStub = vi.spyOn(UpdateBillInvoiceNumberDal, 'default').mockResolvedValue()
-    updateBillRunDalStub = vi.spyOn(UpdateBillRunDal, 'default').mockResolvedValue()
+    updateBillRunDalStub = vi.spyOn(UpdateBillRunAsSentDal, 'default').mockResolvedValue()
 
     // The service depends on GlobalNotifier to have been set. This happens in the GlobalNotifierPlugin
     // when the app starts up and the plugin is registered. As we're not creating an instance of Hapi server in this

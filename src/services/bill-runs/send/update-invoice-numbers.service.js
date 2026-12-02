@@ -9,7 +9,7 @@ import { calculateAndLogTimeTaken } from 'water-abstraction-engine/lib/general.l
 import SendBillRunRequest from '../../../requests/charging-module/send-bill-run.request.js'
 import UnflagBilledSupplementaryLicencesDal from '../../../dal/bill-runs/unflag-billed-supplementary-licences.dal.js'
 import UpdateBillInvoiceNumberDal from '../../../dal/bill-runs/send/update-bill-invoice-number.dal.js'
-import UpdateBillRunDal from '../../../dal/bill-runs/send/update-bill-run.dal.js'
+import UpdateBillRunAsSentDal from '../../../dal/bill-runs/send/update-bill-run-as-sent.dal.js'
 import ViewBillRunRequest from '../../../requests/charging-module/view-bill-run.request.js'
 
 /**
@@ -72,5 +72,5 @@ async function _updateBills(externalBillRun) {
 async function _updateBillRun(billRunId, externalBillRun) {
   const { transactionFileReference } = externalBillRun
 
-  await UpdateBillRunDal(billRunId, transactionFileReference)
+  await UpdateBillRunAsSentDal(billRunId, transactionFileReference)
 }
