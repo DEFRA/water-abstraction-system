@@ -3,8 +3,7 @@
  * @module ViewSendBillRunService
  */
 
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
-
+import FetchBillRunAndRegionDal from '../../../dal/bill-runs/fetch-bill-run-and-region.dal.js'
 import ViewSendBillRunPresenter from '../../../presenters/bill-runs/view-send-bill-run.presenter.js'
 
 /**
@@ -16,7 +15,7 @@ import ViewSendBillRunPresenter from '../../../presenters/bill-runs/view-send-bi
  * details of the bill run.
  */
 export default async function viewSendBillRunService(id) {
-  const billRun = await _fetchBillRun(id)
+  const billRun = await FetchBillRunAndRegionDal(id)
 
   const formattedData = ViewSendBillRunPresenter(billRun)
 
@@ -24,14 +23,4 @@ export default async function viewSendBillRunService(id) {
     activeNavBar: 'bill-runs',
     ...formattedData
   }
-}
-
-async function _fetchBillRun(id) {
-  return BillRunModel.query()
-    .findById(id)
-    .select(['id', 'batchType', 'billRunNumber', 'createdAt', 'scheme', 'status', 'summer', 'toFinancialYearEnding'])
-    .withGraphFetched('region')
-    .modifyGraph('region', (builder) => {
-      builder.select(['id', 'displayName'])
-    })
 }

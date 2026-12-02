@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
+import * as FetchBillRunAndRegionDal from '../../../../src/dal/bill-runs/fetch-bill-run-and-region.dal.js'
 
 // Thing under test
 import ViewSendBillRunService from '../../../../src/services/bill-runs/send/view-send-bill-run.service.js'
@@ -10,17 +10,10 @@ import ViewSendBillRunService from '../../../../src/services/bill-runs/send/view
 describe('Bill Runs - View Send Bill Run service', () => {
   const billRunId = 'd351ee81-157e-4621-98eb-db121cb48cbb'
 
-  let billRunQueryStub
+  let fetchBillRunAndRegionDalStub
 
   beforeEach(async () => {
-    billRunQueryStub = vi.fn()
-
-    vi.spyOn(BillRunModel, 'query').mockReturnValue({
-      findById: vi.fn().mockReturnThis(),
-      modifyGraph: billRunQueryStub,
-      select: vi.fn().mockReturnThis(),
-      withGraphFetched: vi.fn().mockReturnThis()
-    })
+    fetchBillRunAndRegionDalStub = vi.spyOn(FetchBillRunAndRegionDal, 'default').mockResolvedValue(undefined)
   })
 
   afterEach(() => {
@@ -29,7 +22,7 @@ describe('Bill Runs - View Send Bill Run service', () => {
 
   describe('when a bill with a matching ID exists', () => {
     beforeEach(() => {
-      billRunQueryStub.mockResolvedValue({
+      fetchBillRunAndRegionDalStub.mockResolvedValue({
         batchType: 'annual',
         billRunNumber: 10101,
         createdAt: new Date('2024-02-28'),
