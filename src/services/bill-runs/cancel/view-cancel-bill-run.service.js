@@ -3,7 +3,7 @@
  * @module ViewCancelBillRunService
  */
 
-import FetchBillRunDal from '../../../dal/bill-runs/cancel/fetch-bill-run.dal.js'
+import FetchBillRunAndRegionDal from '../../../dal/bill-runs/fetch-bill-run-and-region.dal.js'
 import ViewCancelBillRunPresenter from '../../../presenters/bill-runs/view-cancel-bill-run.presenter.js'
 
 /**
@@ -15,7 +15,7 @@ import ViewCancelBillRunPresenter from '../../../presenters/bill-runs/view-cance
  * details of the bill run.
  */
 export default async function viewCancelBillRunService(id) {
-  const billRun = await FetchBillRunDal(id)
+  const billRun = await FetchBillRunAndRegionDal(id)
 
   const formattedData = ViewCancelBillRunPresenter(billRun)
 

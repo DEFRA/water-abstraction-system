@@ -1,6 +1,6 @@
 /**
  * Fetches data for a single bill run including the region name
- * @module FetchBillRunDal
+ * @module FetchBillRunAndRegionDal
  */
 
 import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
@@ -12,7 +12,7 @@ import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
  *
  * @returns {Promise<module:BillRunModel>} the matching instance of BillRunModel
  */
-export default async function fetchBillRunDal(billRunId) {
+export default async function fetchBillRunAndRegionDal(billRunId) {
   return BillRunModel.query()
     .findById(billRunId)
     .select(['id', 'batchType', 'billRunNumber', 'createdAt', 'scheme', 'status', 'summer', 'toFinancialYearEnding'])

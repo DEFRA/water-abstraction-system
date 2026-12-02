@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Things we need to stub
-import * as FetchBillRunDal from '../../../../src/dal/bill-runs/cancel/fetch-bill-run.dal.js'
+import * as FetchBillRunAndRegionDal from '../../../../src/dal/bill-runs/fetch-bill-run-and-region.dal.js'
 
 // Thing under test
 import ViewCancelBillRunService from '../../../../src/services/bill-runs/cancel/view-cancel-bill-run.service.js'
@@ -10,10 +10,10 @@ import ViewCancelBillRunService from '../../../../src/services/bill-runs/cancel/
 describe('Bill Runs - Cancel - View Cancel Bill Run service', () => {
   const billRunId = 'd351ee81-157e-4621-98eb-db121cb48cbb'
 
-  let fetchBillRunDalStub
+  let fetchBillRunAndregionDalStub
 
   beforeEach(async () => {
-    fetchBillRunDalStub = vi.spyOn(FetchBillRunDal, 'default').mockResolvedValue(undefined)
+    fetchBillRunAndregionDalStub = vi.spyOn(FetchBillRunAndRegionDal, 'default').mockResolvedValue(undefined)
   })
 
   afterEach(() => {
@@ -22,7 +22,7 @@ describe('Bill Runs - Cancel - View Cancel Bill Run service', () => {
 
   describe('when a bill with a matching ID exists', () => {
     beforeEach(() => {
-      fetchBillRunDalStub.mockResolvedValue({
+      fetchBillRunAndregionDalStub.mockResolvedValue({
         batchType: 'annual',
         billRunNumber: 10101,
         createdAt: new Date('2024-02-28'),
