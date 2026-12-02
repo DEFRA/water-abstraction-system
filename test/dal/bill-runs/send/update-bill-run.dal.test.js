@@ -1,5 +1,5 @@
 // Test framework
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
 import BillRunHelper from 'water-abstraction-engine/test/helpers/bill-run.helper.js'
@@ -9,12 +9,19 @@ import UpdateBillRunDal from '../../../../src/dal/bill-runs/send/update-bill-run
 
 describe('Bill Runs - Send - Update Bill Run dal', () => {
   let billRun
+  let today
 
   beforeEach(async () => {
     billRun = await BillRunHelper.add({ status: 'sending' })
+
+    today = new Date('2026-11-17')
+
+    vi.useFakeTimers({ now: today, toFake: ['Date'] })
   })
 
   afterEach(async () => {
+    vi.useRealTimers()
+
     await billRun.$query().delete()
   })
 
@@ -26,7 +33,7 @@ describe('Bill Runs - Send - Update Bill Run dal', () => {
 
       expect(result.status).toEqual('sent')
       expect(result.transactionFileReference).toEqual('nalwi50031')
-      expect(result.updatedAt).not.toEqual(billRun.updatedAt)
+      expect(result.updatedAt).toEqual(today)
     })
   })
 })
