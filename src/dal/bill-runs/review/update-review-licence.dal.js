@@ -4,6 +4,7 @@
  */
 
 import ReviewLicenceModel from 'water-abstraction-engine/models/review-licence.model.js'
+import { timestampForPostgres } from 'water-abstraction-engine/lib/general.lib.js'
 
 /**
  * Updates a review licence record
@@ -12,5 +13,7 @@ import ReviewLicenceModel from 'water-abstraction-engine/models/review-licence.m
  * @param {string} reviewLicenceId - The UUID of the review licence to update
  */
 export default async function updateReviewLicenceDal(dataToPatch, reviewLicenceId) {
-  await ReviewLicenceModel.query().findById(reviewLicenceId).patch(dataToPatch)
+  await ReviewLicenceModel.query()
+    .findById(reviewLicenceId)
+    .patch({ ...dataToPatch, updatedAt: timestampForPostgres() })
 }

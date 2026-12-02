@@ -4,6 +4,7 @@
  */
 
 import ReviewChargeReferenceModel from 'water-abstraction-engine/models/review-charge-reference.model.js'
+import { timestampForPostgres } from 'water-abstraction-engine/lib/general.lib.js'
 
 /**
  * Updates a review charge reference record
@@ -12,5 +13,7 @@ import ReviewChargeReferenceModel from 'water-abstraction-engine/models/review-c
  * @param {string} reviewChargeReferenceId - The UUID of the review charge reference to update
  */
 export default async function updateReviewChargeReferenceDal(dataToPatch, reviewChargeReferenceId) {
-  await ReviewChargeReferenceModel.query().findById(reviewChargeReferenceId).patch(dataToPatch)
+  await ReviewChargeReferenceModel.query()
+    .findById(reviewChargeReferenceId)
+    .patch({ ...dataToPatch, updatedAt: timestampForPostgres() })
 }
