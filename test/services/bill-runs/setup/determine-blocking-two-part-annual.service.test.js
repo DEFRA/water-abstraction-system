@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import * as FetchLiveBillRunService from '../../../../src/services/bill-runs/setup/fetch-live-bill-run.service.js'
+import * as FetchTptAnnualBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-tpt-annual-bill-run-match.dal.js'
 
 // Thing under test
 import DetermineBlockingTwoPartAnnualService from '../../../../src/services/bill-runs/setup/determine-blocking-two-part-annual.service.js'
@@ -14,7 +14,7 @@ import DetermineBlockingTwoPartAnnualService from '../../../../src/services/bill
 describe('Bill Runs - Setup - Determine Blocking Two Part Annual Bill Run service', () => {
   const regionId = '292fe1c3-c9d4-47dd-a01b-0ac916497af5'
 
-  let billRunQueryStub
+  let fetchTptAnnualBillRunMatchDalStub
   let match
   let summer
   let year
@@ -34,15 +34,7 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Annual Bill Run servic
       toFinancialYearEnding: year
     }
 
-    billRunQueryStub = {
-      limit: vi.fn().mockReturnThis(),
-      modifyGraph: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      select: vi.fn().mockReturnThis(),
-      where: vi.fn().mockReturnThis(),
-      whereNotIn: vi.fn().mockReturnThis(),
-      withGraphFetched: vi.fn().mockReturnThis()
-    }
+    fetchTptAnnualBillRunMatchDalStub = vi.spyOn(FetchTptAnnualBillRunMatchDal, 'default')
   })
 
   afterEach(async () => {
@@ -52,9 +44,8 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Annual Bill Run servic
   describe('when there is a matching bill run', () => {
     describe('for an SROC era bill run', () => {
       beforeEach(() => {
-        billRunQueryStub.first = vi.fn().mockResolvedValue(match)
+        fetchTptAnnualBillRunMatchDalStub.mockResolvedValue(match)
 
-        vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
         vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue()
       })
 
@@ -79,9 +70,8 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Annual Bill Run servic
         match.toFinancialYearEnding = year
         match.summer = summer
 
-        billRunQueryStub.first = vi.fn().mockResolvedValue(match)
+        fetchTptAnnualBillRunMatchDalStub.mockResolvedValue(match)
 
-        vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
         vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue()
       })
 
@@ -101,7 +91,7 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Annual Bill Run servic
 
   describe('when there is no matching bill run', () => {
     beforeEach(() => {
-      billRunQueryStub.first = vi.fn().mockResolvedValue(null)
+      fetchTptAnnualBillRunMatchDalStub.mockResolvedValue(undefined)
     })
 
     describe('and no live bill run', () => {
