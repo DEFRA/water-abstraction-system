@@ -6,9 +6,9 @@ import BillRunHelper from 'water-abstraction-engine/test/helpers/bill-run.helper
 import RegionHelper from 'water-abstraction-engine/test/helpers/region.helper.js'
 
 // Thing under test
-import FetchBillRunDal from '../../../../src/dal/bill-runs/cancel/fetch-bill-run.dal.js'
+import FetchBillRunAndRegionDal from '../../../src/dal/bill-runs/fetch-bill-run-and-region.dal.js'
 
-describe('Bill Runs - Cancel - Fetch Bill Run dal', () => {
+describe('Bill Runs - Fetch Bill Run and Region dal', () => {
   let billRun
   let region
 
@@ -24,7 +24,7 @@ describe('Bill Runs - Cancel - Fetch Bill Run dal', () => {
 
   describe('when a matching bill run exists', () => {
     it('returns the bill run and its region', async () => {
-      const result = await FetchBillRunDal(billRun.id)
+      const result = await FetchBillRunAndRegionDal(billRun.id)
 
       expect(result).toEqual({
         batchType: 'annual',
