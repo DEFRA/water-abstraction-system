@@ -3,9 +3,11 @@
  * @module DetermineBlockingSupplementaryService
  */
 
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
-import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/general.lib.js'
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
+
+import FetchLatestAnnualBillRunYearDal from '../../../dal/bill-runs/setup/fetch-latest-annual-bill-run-year.dal.js'
+import FetchPresrocBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-presroc-bill-run-match.dal.js'
+import FetchSrocBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-sroc-bill-run-match.dal.js'
 
 const LAST_PRESROC_YEAR = 2022
 
@@ -52,14 +54,14 @@ const LAST_PRESROC_YEAR = 2022
  * when creating it, and which bill run engine to trigger the creation with (if any)
  */
 export default async function determineBlockingSupplementaryService(regionId) {
-  let toFinancialYearEnding = await _toFinancialYearEnding(regionId)
+  let toFinancialYearEnding = await FetchLatestAnnualBillRunYearDal(regionId)
 
   if (toFinancialYearEnding === 0) {
     return { matches: [], toFinancialYearEnding, trigger: engineTriggers.neither }
   }
 
-  const srocMatch = await _fetchSrocMatch(regionId, toFinancialYearEnding)
-  const presrocMatch = await _fetchPresrocMatch(regionId)
+  const srocMatch = await FetchSrocBillRunMatchDal(regionId, toFinancialYearEnding)
+  const presrocMatch = await FetchPresrocBillRunMatchDal(regionId, LAST_PRESROC_YEAR)
 
   // Return both after filtering out any that is null
   const matches = [srocMatch, presrocMatch].filter(Boolean)
@@ -73,69 +75,6 @@ export default async function determineBlockingSupplementaryService(regionId) {
   }
 
   return { matches, toFinancialYearEnding, trigger }
-}
-
-async function _fetchSrocMatch(regionId, toFinancialYearEnding) {
-  return BillRunModel.query()
-    .select(['id', 'batchType', 'billRunNumber', 'createdAt', 'scheme', 'status', 'summer', 'toFinancialYearEnding'])
-    .where('scheme', 'sroc')
-    .where('regionId', regionId)
-    .where('toFinancialYearEnding', toFinancialYearEnding)
-    .whereIn('batchType', ['annual', 'supplementary'])
-    .whereIn('status', ['queued', 'processing', 'ready', 'review'])
-    .orderBy([{ column: 'createdAt', order: 'desc' }])
-    .withGraphFetched('region')
-    .modifyGraph('region', (builder) => {
-      builder.select(['id', 'displayName'])
-    })
-    .limit(1)
-    .first()
-}
-
-async function _fetchPresrocMatch(regionId) {
-  return BillRunModel.query()
-    .select(['id', 'batchType', 'billRunNumber', 'createdAt', 'scheme', 'status', 'summer', 'toFinancialYearEnding'])
-    .where('scheme', 'alcs')
-    .where('regionId', regionId)
-    .where('toFinancialYearEnding', '<=', LAST_PRESROC_YEAR)
-    .whereIn('status', ['queued', 'processing', 'ready', 'review'])
-    .orderBy([{ column: 'createdAt', order: 'desc' }])
-    .withGraphFetched('region')
-    .modifyGraph('region', (builder) => {
-      builder.select(['id', 'displayName'])
-    })
-    .limit(1)
-    .first()
-}
-
-async function _toFinancialYearEnding(regionId) {
-  const currentFinancialYear = determineCurrentFinancialYear()
-  const currentFinancialYearEnd = currentFinancialYear.endDate.getFullYear()
-
-  const billRun = await BillRunModel.query()
-    .select(['id', 'toFinancialYearEnding'])
-    .where('regionId', regionId)
-    .where('batchType', 'annual')
-    .where('status', 'sent')
-    // NOTE: We would never have an annual bill run with a toFinancialYearEnding greater than the current one in a
-    // 'real' environment. But we often manipulate bill run dates whilst testing to move annual bill runs out of the
-    // way. We would hate to break this ability so we have logic to only look at sent annual bill runs with an end year
-    // less than or equal to the current financial end year
-    .where('toFinancialYearEnding', '<=', currentFinancialYearEnd)
-    .orderBy('toFinancialYearEnding', 'desc')
-    .limit(1)
-    .first()
-
-  // NOTE: We only expect to get a null billRun in non-production environments. When the batch type is supplementary we
-  // have to work back to when the last annual bill run for that region was sent. This becomes the financial year end
-  // that can be used for the supplementary bill run.
-  //
-  // But in some non-production environments a region might not have an annual bill run at all. When this is the case
-  // billRun will be null. This used to throw an error that we let appear in the UI. We didn't want to add code for an
-  // impossible situation. But even though this issue has been known about for a long time, we still get pings from
-  // folks telling us 'change X has broken billing'. So, we now return 0 here when this happens, so we can handle it
-  // gracefully and avoid the pings!
-  return billRun ? billRun.toFinancialYearEnding : 0
 }
 
 function _trigger(matches, toFinancialYearEnding) {
