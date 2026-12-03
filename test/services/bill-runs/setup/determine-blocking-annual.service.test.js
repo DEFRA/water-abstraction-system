@@ -6,7 +6,7 @@ import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/gene
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
+import * as FetchBillRunMatchesDal from '../../../../src/dal/bill-runs/setup/fetch-bill-run-matches.dal.js'
 import * as FetchLiveBillRunService from '../../../../src/services/bill-runs/setup/fetch-live-bill-run.service.js'
 
 // Thing under test
@@ -17,7 +17,7 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
   const regionId = '292fe1c3-c9d4-47dd-a01b-0ac916497af5'
   const toFinancialYearEnding = currentFinancialYear.endDate.getFullYear()
 
-  let billRunQueryStub
+  let fetchBillRunMatchesDalStub
   let match
 
   beforeEach(() => {
@@ -32,15 +32,7 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
       toFinancialYearEnding
     }
 
-    billRunQueryStub = {
-      limit: vi.fn().mockReturnThis(),
-      modifyGraph: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      select: vi.fn().mockReturnThis(),
-      where: vi.fn().mockReturnThis(),
-      whereNotIn: vi.fn().mockReturnThis(),
-      withGraphFetched: vi.fn().mockReturnThis()
-    }
+    fetchBillRunMatchesDalStub = vi.spyOn(FetchBillRunMatchesDal, 'default')
   })
 
   afterEach(async () => {
@@ -49,9 +41,8 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
 
   describe('when there is a matching bill run', () => {
     beforeEach(() => {
-      billRunQueryStub.first = vi.fn().mockResolvedValue(match)
+      fetchBillRunMatchesDalStub.mockResolvedValue(match)
 
-      vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
       vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue()
     })
 
@@ -70,7 +61,7 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
 
   describe('when there is no matching bill run', () => {
     beforeEach(() => {
-      billRunQueryStub.first = vi.fn().mockResolvedValue(null)
+      fetchBillRunMatchesDalStub.mockResolvedValue(undefined)
     })
 
     describe('and no live bill run', () => {
