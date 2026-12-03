@@ -7,9 +7,9 @@ import RegionHelper from 'water-abstraction-engine/test/helpers/region.helper.js
 import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/general.lib.js'
 
 // Thing under test
-import FetchBillRunMatchesDal from '../../../../src/dal/bill-runs/setup/fetch-bill-run-matches.dal.js'
+import FetchAnnualBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-annual-bill-run-match.dal.js'
 
-describe('Bill Runs - Setup - Fetch Bill Run Matches dal', () => {
+describe('Bill Runs - Setup - Fetch Annual Bill Run Match dal', () => {
   const toFinancialYearEnding = determineCurrentFinancialYear().endDate.getFullYear()
 
   let billRun
@@ -32,7 +32,7 @@ describe('Bill Runs - Setup - Fetch Bill Run Matches dal', () => {
 
   describe('when there is a matching bill run', () => {
     it('returns the bill run and its region', async () => {
-      const result = await FetchBillRunMatchesDal(region.id, toFinancialYearEnding)
+      const result = await FetchAnnualBillRunMatchDal(region.id, toFinancialYearEnding)
 
       expect(result).toEqual({
         batchType: 'annual',

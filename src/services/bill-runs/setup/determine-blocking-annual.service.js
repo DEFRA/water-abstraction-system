@@ -6,7 +6,7 @@
 import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/general.lib.js'
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
-import FetchBillRunMatchesDal from '../../../dal/bill-runs/setup/fetch-bill-run-matches.dal.js'
+import FetchAnnualBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-annual-bill-run-match.dal.js'
 import FetchLiveBillRunService from './fetch-live-bill-run.service.js'
 
 /**
@@ -34,7 +34,7 @@ import FetchLiveBillRunService from './fetch-live-bill-run.service.js'
 export default async function determineBlockingAnnualService(regionId) {
   const toFinancialYearEnding = _toFinancialYearEnding()
 
-  let match = await FetchBillRunMatchesDal(regionId, toFinancialYearEnding)
+  let match = await FetchAnnualBillRunMatchDal(regionId, toFinancialYearEnding)
 
   if (!match) {
     match = await FetchLiveBillRunService(regionId, toFinancialYearEnding)

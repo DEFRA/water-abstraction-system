@@ -6,7 +6,7 @@ import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/gene
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
 // Things we need to stub
-import * as FetchBillRunMatchesDal from '../../../../src/dal/bill-runs/setup/fetch-bill-run-matches.dal.js'
+import * as FetchAnnualBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-annual-bill-run-match.dal.js'
 import * as FetchLiveBillRunService from '../../../../src/services/bill-runs/setup/fetch-live-bill-run.service.js'
 
 // Thing under test
@@ -32,7 +32,7 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
       toFinancialYearEnding
     }
 
-    fetchBillRunMatchesDalStub = vi.spyOn(FetchBillRunMatchesDal, 'default')
+    fetchBillRunMatchesDalStub = vi.spyOn(FetchAnnualBillRunMatchDal, 'default')
   })
 
   afterEach(async () => {
