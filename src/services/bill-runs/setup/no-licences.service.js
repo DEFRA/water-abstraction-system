@@ -4,7 +4,8 @@
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
-import RegionModel from 'water-abstraction-engine/models/region.model.js'
+
+import FetchRegionNameDal from '../../../dal/bill-runs/setup/fetch-region-name.dal.js'
 
 /**
  * Handles fetching the region name for `/bill-runs/setup/{sessionId}/no-licences` page
@@ -14,11 +15,11 @@ import RegionModel from 'water-abstraction-engine/models/region.model.js'
  *
  * @param {string} sessionId - The UUID for setup bill run session record
  *
- * @returns {Promise<string>} The display name of the region
+ * @returns {Promise<object>} The view data for the no-licences page
  */
 export default async function noLicencesService(sessionId) {
   const { region: regionId } = await FetchSessionDal(sessionId)
-  const { displayName: regionName } = await RegionModel.query().findById(regionId).select('displayName')
+  const { displayName: regionName } = await FetchRegionNameDal(regionId)
 
   return {
     activeNavBar: 'bill-runs',
