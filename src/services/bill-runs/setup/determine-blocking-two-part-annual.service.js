@@ -3,10 +3,10 @@
  * @module DetermineBlockingTwoPartAnnualService
  */
 
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
-import FetchLiveBillRunService from './fetch-live-bill-run.service.js'
+import FetchLiveBillRunDal from '../../../dal/bill-runs/setup/fetch-live-bill-run.dal.js'
+import FetchTptAnnualBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-tpt-annual-bill-run-match.dal.js'
 
 const LAST_PRESROC_YEAR = 2022
 
@@ -39,36 +39,16 @@ const LAST_PRESROC_YEAR = 2022
 export default async function determineBlockingTwoPartAnnualService(regionId, year, summer = false) {
   const toFinancialYearEnding = Number(year)
 
-  let match = await _fetchMatches(regionId, toFinancialYearEnding, summer)
+  let match = await FetchTptAnnualBillRunMatchDal(regionId, summer, toFinancialYearEnding)
 
   if (!match) {
-    match = await FetchLiveBillRunService(regionId, toFinancialYearEnding)
+    match = await FetchLiveBillRunDal(regionId, toFinancialYearEnding)
   }
 
   const matches = match ? [match] : []
   const trigger = _trigger(match, toFinancialYearEnding)
 
   return { matches, toFinancialYearEnding, trigger }
-}
-
-async function _fetchMatches(regionId, toFinancialYearEnding, summer) {
-  return BillRunModel.query()
-    .select(['id', 'batchType', 'billRunNumber', 'createdAt', 'scheme', 'status', 'summer', 'toFinancialYearEnding'])
-    .where('regionId', regionId)
-    .where('batchType', 'two_part_tariff')
-    .where('toFinancialYearEnding', toFinancialYearEnding)
-    .whereNotIn('status', ['cancel', 'empty', 'error'])
-    .where('summer', summer)
-    .orderBy([
-      { column: 'toFinancialYearEnding', order: 'desc' },
-      { column: 'createdAt', order: 'desc' }
-    ])
-    .withGraphFetched('region')
-    .modifyGraph('region', (builder) => {
-      builder.select(['id', 'displayName'])
-    })
-    .limit(1)
-    .first()
 }
 
 function _trigger(match, toFinancialYearEnding) {

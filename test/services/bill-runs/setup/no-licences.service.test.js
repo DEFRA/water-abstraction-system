@@ -7,6 +7,7 @@ import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.j
 
 // Things we need to stub
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
+import * as FetchRegionNameDal from '../../../../src/dal/bill-runs/setup/fetch-region-name.dal.js'
 
 // Thing under test
 import NoLicencesService from '../../../../src/services/bill-runs/setup/no-licences.service.js'
@@ -24,6 +25,7 @@ describe('Bill Runs - Setup - No Licences service', () => {
       session = SessionModelStub(sessionData)
 
       vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+      vi.spyOn(FetchRegionNameDal, 'default').mockResolvedValue({ displayName: region.displayName })
     })
 
     afterEach(() => {

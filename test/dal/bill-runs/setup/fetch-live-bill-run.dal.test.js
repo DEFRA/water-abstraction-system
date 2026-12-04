@@ -6,9 +6,9 @@ import BillRunHelper from 'water-abstraction-engine/test/helpers/bill-run.helper
 import RegionHelper from 'water-abstraction-engine/test/helpers/region.helper.js'
 
 // Thing under test
-import FetchLiveBillRunsService from '../../../../src/services/bill-runs/setup/fetch-live-bill-run.service.js'
+import FetchLiveBillRunDal from '../../../../src/dal/bill-runs/setup/fetch-live-bill-run.dal.js'
 
-describe('Bill Runs - Setup - Fetch Live Bill Run service', () => {
+describe('Bill Runs - Setup - Fetch Live Bill Run dal', () => {
   const differentRegion = RegionHelper.select(0)
   const matchingRegion = RegionHelper.select(1)
   const toFinancialYearEnding = 2025
@@ -61,7 +61,7 @@ describe('Bill Runs - Setup - Fetch Live Bill Run service', () => {
     describe('for the requested region', () => {
       describe('with a matching financial year ending', () => {
         it('returns the match', async () => {
-          const result = await FetchLiveBillRunsService(matchingRegion.id, toFinancialYearEnding)
+          const result = await FetchLiveBillRunDal(matchingRegion.id, toFinancialYearEnding)
 
           expect(result).toEqual({
             batchType: matchingBillRun.batchType,
@@ -82,7 +82,7 @@ describe('Bill Runs - Setup - Fetch Live Bill Run service', () => {
 
       describe('but with a different matching financial year ending', () => {
         it('is not returned as the match', async () => {
-          const result = await FetchLiveBillRunsService(matchingRegion.id, toFinancialYearEnding)
+          const result = await FetchLiveBillRunDal(matchingRegion.id, toFinancialYearEnding)
 
           expect(nonMatchingBillRunIds).not.toContainEqual(result.id)
         })
@@ -91,7 +91,7 @@ describe('Bill Runs - Setup - Fetch Live Bill Run service', () => {
 
     describe('for a different region', () => {
       it('is not returned as the match', async () => {
-        const result = await FetchLiveBillRunsService(matchingRegion.id, toFinancialYearEnding)
+        const result = await FetchLiveBillRunDal(matchingRegion.id, toFinancialYearEnding)
 
         expect(nonMatchingBillRunIds).not.toContainEqual(result.id)
       })
@@ -100,7 +100,7 @@ describe('Bill Runs - Setup - Fetch Live Bill Run service', () => {
 
   describe('when there is a "non-live" bill run', () => {
     it('is not returned as the match', async () => {
-      const result = await FetchLiveBillRunsService(matchingRegion.id, toFinancialYearEnding)
+      const result = await FetchLiveBillRunDal(matchingRegion.id, toFinancialYearEnding)
 
       expect(nonMatchingBillRunIds).not.toContainEqual(result.id)
     })

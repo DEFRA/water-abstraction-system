@@ -6,7 +6,7 @@ import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.j
 
 // Things we need to stub
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
-import * as FetchLicenceSupplementaryYearsService from '../../../../src/services/bill-runs/setup/fetch-licence-supplementary-years.service.js'
+import * as FetchLicenceSupplementaryYearsDal from '../../../../src/dal/bill-runs/setup/fetch-licence-supplementary-years.dal.js'
 
 // Thing under test
 import YearService from '../../../../src/services/bill-runs/setup/year.service.js'
@@ -24,7 +24,7 @@ describe('Bill Runs - Setup - Year service', () => {
 
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
 
-    vi.spyOn(FetchLicenceSupplementaryYearsService, 'default').mockResolvedValue([{ financialYearEnd: 2024 }])
+    vi.spyOn(FetchLicenceSupplementaryYearsDal, 'default').mockResolvedValue([{ financialYearEnd: 2024 }])
   })
 
   afterEach(() => {
@@ -35,7 +35,7 @@ describe('Bill Runs - Setup - Year service', () => {
     it('returns page data for the view', async () => {
       const result = await YearService(session.id)
 
-      expect(FetchLicenceSupplementaryYearsService.default).toHaveBeenCalledWith(regionId, true)
+      expect(FetchLicenceSupplementaryYearsDal.default).toHaveBeenCalledWith(regionId, true)
 
       expect(result).toEqual({
         activeNavBar: 'bill-runs',
