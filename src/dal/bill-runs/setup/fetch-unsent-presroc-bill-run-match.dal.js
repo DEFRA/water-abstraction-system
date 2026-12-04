@@ -13,7 +13,7 @@ import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
  *
  * @returns {Promise<module:BillRunModel>} The matching bill run
  */
-export default async function fetchPresrocBillRunMatchDal(regionId, toFinancialYearEnding) {
+export default async function fetchUnsentPresrocBillRunMatchDal(regionId, toFinancialYearEnding) {
   return BillRunModel.query()
     .select(['id', 'batchType', 'billRunNumber', 'createdAt', 'scheme', 'status', 'summer', 'toFinancialYearEnding'])
     .where('scheme', 'alcs')
