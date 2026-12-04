@@ -1,6 +1,6 @@
 /**
  * Fetches the latest 'live' bill run for the supplied region and financial year
- * @module FetchLiveBillRunService
+ * @module FetchLiveBillRunDal
  */
 
 import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
@@ -16,7 +16,7 @@ import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
  *
  * @returns {Promise<module:BillRunModel>} The latest 'live' bill run
  */
-export default async function fetchLiveBillRunService(regionId, toFinancialYearEnding) {
+export default async function fetchLiveBillRunDal(regionId, toFinancialYearEnding) {
   return BillRunModel.query()
     .select(['id', 'batchType', 'billRunNumber', 'createdAt', 'scheme', 'status', 'summer', 'toFinancialYearEnding'])
     .where('regionId', regionId)

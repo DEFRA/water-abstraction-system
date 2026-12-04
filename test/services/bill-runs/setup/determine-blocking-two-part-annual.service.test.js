@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
 // Things we need to stub
-import * as FetchLiveBillRunService from '../../../../src/services/bill-runs/setup/fetch-live-bill-run.service.js'
+import * as FetchLiveBillRunDal from '../../../../src/dal/bill-runs/setup/fetch-live-bill-run.dal.js'
 import * as FetchTptAnnualBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-tpt-annual-bill-run-match.dal.js'
 
 // Thing under test
@@ -46,7 +46,7 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Annual Bill Run servic
       beforeEach(() => {
         fetchTptAnnualBillRunMatchDalStub.mockResolvedValue(match)
 
-        vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue()
+        vi.spyOn(FetchLiveBillRunDal, 'default').mockResolvedValue()
       })
 
       it('returns the match and determines that neither engine can be triggered', async () => {
@@ -58,7 +58,7 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Annual Bill Run servic
       it('does not bother to check for live bill runs', async () => {
         await DetermineBlockingTwoPartAnnualService(regionId, year)
 
-        expect(FetchLiveBillRunService.default).not.toHaveBeenCalled()
+        expect(FetchLiveBillRunDal.default).not.toHaveBeenCalled()
       })
     })
 
@@ -72,7 +72,7 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Annual Bill Run servic
 
         fetchTptAnnualBillRunMatchDalStub.mockResolvedValue(match)
 
-        vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue()
+        vi.spyOn(FetchLiveBillRunDal, 'default').mockResolvedValue()
       })
 
       it('returns the match and determines that neither engine can be triggered', async () => {
@@ -84,7 +84,7 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Annual Bill Run servic
       it('does not bother to check for live bill runs', async () => {
         await DetermineBlockingTwoPartAnnualService(regionId, year)
 
-        expect(FetchLiveBillRunService.default).not.toHaveBeenCalled()
+        expect(FetchLiveBillRunDal.default).not.toHaveBeenCalled()
       })
     })
   })
@@ -96,7 +96,7 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Annual Bill Run servic
 
     describe('and no live bill run', () => {
       beforeEach(() => {
-        vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue(null)
+        vi.spyOn(FetchLiveBillRunDal, 'default').mockResolvedValue(null)
       })
 
       describe('for an SROC era bill run', () => {
@@ -126,7 +126,7 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Annual Bill Run servic
         match.batchType = 'supplementary'
         match.status = 'ready'
 
-        vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue(match)
+        vi.spyOn(FetchLiveBillRunDal, 'default').mockResolvedValue(match)
       })
 
       it('returns the match and determines that neither engine can be triggered', async () => {

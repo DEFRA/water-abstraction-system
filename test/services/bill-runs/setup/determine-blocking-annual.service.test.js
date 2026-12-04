@@ -7,7 +7,7 @@ import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.
 
 // Things we need to stub
 import * as FetchAnnualBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-annual-bill-run-match.dal.js'
-import * as FetchLiveBillRunService from '../../../../src/services/bill-runs/setup/fetch-live-bill-run.service.js'
+import * as FetchLiveBillRunDal from '../../../../src/dal/bill-runs/setup/fetch-live-bill-run.dal.js'
 
 // Thing under test
 import DetermineBlockingAnnualService from '../../../../src/services/bill-runs/setup/determine-blocking-annual.service.js'
@@ -43,7 +43,7 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
     beforeEach(() => {
       fetchBillRunMatchesDalStub.mockResolvedValue(match)
 
-      vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue()
+      vi.spyOn(FetchLiveBillRunDal, 'default').mockResolvedValue()
     })
 
     it('returns the match and determines that neither engine can be triggered', async () => {
@@ -55,7 +55,7 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
     it('does not bother to check for live bill runs', async () => {
       await DetermineBlockingAnnualService(regionId)
 
-      expect(FetchLiveBillRunService.default).not.toHaveBeenCalled()
+      expect(FetchLiveBillRunDal.default).not.toHaveBeenCalled()
     })
   })
 
@@ -66,7 +66,7 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
 
     describe('and no live bill run', () => {
       beforeEach(() => {
-        vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue(null)
+        vi.spyOn(FetchLiveBillRunDal, 'default').mockResolvedValue(null)
       })
 
       it('returns no matches and determines that the "current" engine can be triggered', async () => {
@@ -81,7 +81,7 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
         match.batchType = 'supplementary'
         match.status = 'ready'
 
-        vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue(match)
+        vi.spyOn(FetchLiveBillRunDal, 'default').mockResolvedValue(match)
       })
 
       it('returns the match and determines that neither engine can be triggered', async () => {

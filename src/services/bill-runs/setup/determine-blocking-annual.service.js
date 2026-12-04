@@ -7,7 +7,7 @@ import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/gene
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
 import FetchAnnualBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-annual-bill-run-match.dal.js'
-import FetchLiveBillRunService from './fetch-live-bill-run.service.js'
+import FetchLiveBillRunDal from '../../../dal/bill-runs/setup/fetch-live-bill-run.dal.js'
 
 /**
  * Determines if an existing bill run will block a user from creating a new annual bill run
@@ -37,7 +37,7 @@ export default async function determineBlockingAnnualService(regionId) {
   let match = await FetchAnnualBillRunMatchDal(regionId, toFinancialYearEnding)
 
   if (!match) {
-    match = await FetchLiveBillRunService(regionId, toFinancialYearEnding)
+    match = await FetchLiveBillRunDal(regionId, toFinancialYearEnding)
   }
 
   const matches = match ? [match] : []

@@ -5,7 +5,7 @@
 
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
-import FetchLiveBillRunService from './fetch-live-bill-run.service.js'
+import FetchLiveBillRunDal from '../../../dal/bill-runs/setup/fetch-live-bill-run.dal.js'
 import FetchTptAnnualBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-tpt-annual-bill-run-match.dal.js'
 
 const LAST_PRESROC_YEAR = 2022
@@ -42,7 +42,7 @@ export default async function determineBlockingTwoPartAnnualService(regionId, ye
   let match = await FetchTptAnnualBillRunMatchDal(regionId, summer, toFinancialYearEnding)
 
   if (!match) {
-    match = await FetchLiveBillRunService(regionId, toFinancialYearEnding)
+    match = await FetchLiveBillRunDal(regionId, toFinancialYearEnding)
   }
 
   const matches = match ? [match] : []
