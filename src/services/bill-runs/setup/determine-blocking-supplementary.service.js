@@ -6,8 +6,8 @@
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
 import FetchLatestSentAnnualBillRunYearDal from '../../../dal/bill-runs/setup/fetch-latest-sent-annual-bill-run-year.dal.js'
-import FetchUnsentPresrocBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-unsent-presroc-bill-run-match.dal.js'
-import FetchUnsentSrocBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-unsent-sroc-bill-run-match.dal.js'
+import FetchLivePresrocBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-live-presroc-bill-run-match.dal.js'
+import FetchLiveSrocBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-live-sroc-bill-run-match.dal.js'
 
 const LAST_PRESROC_YEAR = 2022
 
@@ -60,8 +60,8 @@ export default async function determineBlockingSupplementaryService(regionId) {
     return { matches: [], toFinancialYearEnding, trigger: engineTriggers.neither }
   }
 
-  const srocMatch = await FetchUnsentSrocBillRunMatchDal(regionId, toFinancialYearEnding)
-  const presrocMatch = await FetchUnsentPresrocBillRunMatchDal(regionId, LAST_PRESROC_YEAR)
+  const srocMatch = await FetchLiveSrocBillRunMatchDal(regionId, toFinancialYearEnding)
+  const presrocMatch = await FetchLivePresrocBillRunMatchDal(regionId, LAST_PRESROC_YEAR)
 
   // Return both after filtering out any that is null
   const matches = [srocMatch, presrocMatch].filter(Boolean)

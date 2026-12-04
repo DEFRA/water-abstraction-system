@@ -8,8 +8,8 @@ import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 /**
  * Fetches the first matching annual bill run for a given region and financial year
  *
- * @param {string} regionId - The UUID of the selected region
- * @param {string} toFinancialYearEnding - The financial year to match
+ * @param {string} regionId - UUID of the region to check
+ * @param {number} toFinancialYearEnding - The end year of the financial period
  *
  * @returns {Promise<module:BillRunModel>} The matching bill run
  */

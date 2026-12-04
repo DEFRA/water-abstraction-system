@@ -24,7 +24,7 @@ import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/gene
  * folks telling us 'change X has broken billing'. So, we now return 0 here when this happens, so we can handle it
  * gracefully and avoid the pings!
  *
- * @param {string} regionId - The UUID of the selected region
+ * @param {string} regionId - UUID of the region to check
  *
  * @returns {Promise<number>} The financial year end of the latest 'sent' annual bill run for the region, else 0
  */

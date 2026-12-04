@@ -8,10 +8,10 @@ import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 /**
  * Fetches the first matching two-part tariff annual bill run for a given region and financial year
  *
- * @param {string} regionId - The UUID of the selected region
+ * @param {string} regionId - UUID of the region to check
  * @param {boolean} summer - Applies only to PRESROC two-part tariff. Whether the bill run is summer or winter
  * all-year
- * @param {number} toFinancialYearEnding - The financial year to match
+ * @param {number} toFinancialYearEnding - The end year of the financial period
  *
  * @returns {Promise<module:BillRunModel>} The matching bill run
  */

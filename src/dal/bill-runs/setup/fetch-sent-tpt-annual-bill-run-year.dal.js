@@ -18,8 +18,8 @@ import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
  * telling us 'change X has broken billing'. So, we now return 0 here when this happens, so we can handle it gracefully
  * and avoid the pings!
  *
- * @param {string} regionId - The UUID of the selected region
- * @param {number} year - The year selected by the user for the bill run
+ * @param {string} regionId - UUID of the region to check
+ * @param {number} year - The year selected for the bill run
  *
  * @returns {Promise<number>} The selected year if a 'sent' two-part tariff annual bill run exists for the region and
  * year, else 0

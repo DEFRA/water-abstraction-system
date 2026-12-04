@@ -5,8 +5,8 @@
 
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
+import FetchLiveTptBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-live-tpt-bill-run-match.dal.js'
 import FetchSentTptAnnualBillRunYearDal from '../../../dal/bill-runs/setup/fetch-sent-tpt-annual-bill-run-year.dal.js'
-import FetchUnsentTptBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-unsent-tpt-bill-run-match.dal.js'
 
 /**
  * Determines if an existing bill run will block a user from creating a new two-part supplementary bill run
@@ -44,7 +44,7 @@ export default async function determineBlockingTwoPartSupplementaryService(regio
     return { matches: [], toFinancialYearEnding, trigger: engineTriggers.neither }
   }
 
-  const match = await FetchUnsentTptBillRunMatchDal(regionId, toFinancialYearEnding)
+  const match = await FetchLiveTptBillRunMatchDal(regionId, toFinancialYearEnding)
 
   const matches = match ? [match] : []
   const trigger = match ? engineTriggers.neither : engineTriggers.current

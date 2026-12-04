@@ -6,9 +6,9 @@ import BillRunHelper from 'water-abstraction-engine/test/helpers/bill-run.helper
 import RegionHelper from 'water-abstraction-engine/test/helpers/region.helper.js'
 
 // Thing under test
-import FetchUnsentPresrocBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-unsent-presroc-bill-run-match.dal.js'
+import FetchLiveTptBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-live-tpt-bill-run-match.dal.js'
 
-describe('Bill Runs - Setup - Fetch Unsent PRESROC Bill Run Match dal', () => {
+describe('Bill Runs - Setup - Fetch Live TPT Bill Run Match dal', () => {
   let billRun
   let region
 
@@ -16,11 +16,10 @@ describe('Bill Runs - Setup - Fetch Unsent PRESROC Bill Run Match dal', () => {
     region = RegionHelper.select()
 
     billRun = await BillRunHelper.add({
-      batchType: 'supplementary',
+      batchType: 'two_part_tariff',
       regionId: region.id,
-      scheme: 'alcs',
       status: 'ready',
-      toFinancialYearEnding: 2022
+      toFinancialYearEnding: 2024
     })
   })
 
@@ -30,10 +29,10 @@ describe('Bill Runs - Setup - Fetch Unsent PRESROC Bill Run Match dal', () => {
 
   describe('when there is a matching bill run', () => {
     it('returns the bill run and its region', async () => {
-      const result = await FetchUnsentPresrocBillRunMatchDal(region.id, 2022)
+      const result = await FetchLiveTptBillRunMatchDal(region.id, 2024)
 
       expect(result).toEqual({
-        batchType: 'supplementary',
+        batchType: 'two_part_tariff',
         billRunNumber: billRun.billRunNumber,
         createdAt: billRun.createdAt,
         id: billRun.id,
@@ -41,10 +40,10 @@ describe('Bill Runs - Setup - Fetch Unsent PRESROC Bill Run Match dal', () => {
           displayName: region.displayName,
           id: region.id
         },
-        scheme: 'alcs',
+        scheme: 'sroc',
         status: 'ready',
         summer: billRun.summer,
-        toFinancialYearEnding: 2022
+        toFinancialYearEnding: 2024
       })
     })
   })

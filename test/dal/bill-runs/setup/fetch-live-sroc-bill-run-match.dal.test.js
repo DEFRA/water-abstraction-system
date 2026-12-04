@@ -4,11 +4,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 // Test helpers
 import BillRunHelper from 'water-abstraction-engine/test/helpers/bill-run.helper.js'
 import RegionHelper from 'water-abstraction-engine/test/helpers/region.helper.js'
+import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/general.lib.js'
 
 // Thing under test
-import FetchUnsentTptBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-unsent-tpt-bill-run-match.dal.js'
+import FetchLiveSrocBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-live-sroc-bill-run-match.dal.js'
 
-describe('Bill Runs - Setup - Fetch Unsent TPT Bill Run Match dal', () => {
+describe('Bill Runs - Setup - Fetch Live SROC Bill Run Match dal', () => {
+  const toFinancialYearEnding = determineCurrentFinancialYear().endDate.getFullYear()
+
   let billRun
   let region
 
@@ -16,10 +19,11 @@ describe('Bill Runs - Setup - Fetch Unsent TPT Bill Run Match dal', () => {
     region = RegionHelper.select()
 
     billRun = await BillRunHelper.add({
-      batchType: 'two_part_tariff',
+      batchType: 'supplementary',
       regionId: region.id,
+      scheme: 'sroc',
       status: 'ready',
-      toFinancialYearEnding: 2024
+      toFinancialYearEnding
     })
   })
 
@@ -29,10 +33,10 @@ describe('Bill Runs - Setup - Fetch Unsent TPT Bill Run Match dal', () => {
 
   describe('when there is a matching bill run', () => {
     it('returns the bill run and its region', async () => {
-      const result = await FetchUnsentTptBillRunMatchDal(region.id, 2024)
+      const result = await FetchLiveSrocBillRunMatchDal(region.id, toFinancialYearEnding)
 
       expect(result).toEqual({
-        batchType: 'two_part_tariff',
+        batchType: 'supplementary',
         billRunNumber: billRun.billRunNumber,
         createdAt: billRun.createdAt,
         id: billRun.id,
@@ -43,7 +47,7 @@ describe('Bill Runs - Setup - Fetch Unsent TPT Bill Run Match dal', () => {
         scheme: 'sroc',
         status: 'ready',
         summer: billRun.summer,
-        toFinancialYearEnding: 2024
+        toFinancialYearEnding
       })
     })
   })
