@@ -5,7 +5,7 @@
 
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
-import FetchLatestAnnualBillRunYearDal from '../../../dal/bill-runs/setup/fetch-latest-annual-bill-run-year.dal.js'
+import FetchLatestSentAnnualBillRunYearDal from '../../../dal/bill-runs/setup/fetch-latest-sent-annual-bill-run-year.dal.js'
 import FetchUnsentPresrocBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-unsent-presroc-bill-run-match.dal.js'
 import FetchUnsentSrocBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-unsent-sroc-bill-run-match.dal.js'
 
@@ -54,7 +54,7 @@ const LAST_PRESROC_YEAR = 2022
  * when creating it, and which bill run engine to trigger the creation with (if any)
  */
 export default async function determineBlockingSupplementaryService(regionId) {
-  let toFinancialYearEnding = await FetchLatestAnnualBillRunYearDal(regionId)
+  let toFinancialYearEnding = await FetchLatestSentAnnualBillRunYearDal(regionId)
 
   if (toFinancialYearEnding === 0) {
     return { matches: [], toFinancialYearEnding, trigger: engineTriggers.neither }

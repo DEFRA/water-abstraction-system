@@ -1,13 +1,13 @@
 /**
- * Fetches the latest annual bill run financial year end for a given region
- * @module FetchLatestAnnualBillRunYearDal
+ * Fetches the latest sent annual bill run financial year end for a given region
+ * @module FetchLatestSentAnnualBillRunYearDal
  */
 
 import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/general.lib.js'
 
 /**
- * Fetches the latest annual bill run financial year end for a given region
+ * Fetches the latest sent annual bill run financial year end for a given region
  *
  * We would never have an annual bill run with a toFinancialYearEnding greater than the current one in a 'real'
  * environment. But we often manipulate bill run dates whilst testing to move annual bill runs out of the
@@ -28,7 +28,7 @@ import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/gene
  *
  * @returns {Promise<number>} The financial year end of the latest 'sent' annual bill run for the region, else 0
  */
-export default async function fetchLatestAnnualBillRunYearDal(regionId) {
+export default async function fetchLatestSentAnnualBillRunYearDal(regionId) {
   const currentFinancialYear = determineCurrentFinancialYear()
   const currentFinancialYearEnd = currentFinancialYear.endDate.getFullYear()
 

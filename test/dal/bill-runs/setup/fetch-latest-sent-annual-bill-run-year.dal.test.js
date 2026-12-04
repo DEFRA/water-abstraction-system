@@ -7,9 +7,9 @@ import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/gene
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Thing under test
-import FetchLatestAnnualBillRunYearDal from '../../../../src/dal/bill-runs/setup/fetch-latest-annual-bill-run-year.dal.js'
+import FetchLatestSentAnnualBillRunYearDal from '../../../../src/dal/bill-runs/setup/fetch-latest-sent-annual-bill-run-year.dal.js'
 
-describe('Bill Runs - Setup - Fetch Latest Annual Bill Run Year dal', () => {
+describe('Bill Runs - Setup - Fetch Latest Sent Annual Bill Run Year dal', () => {
   const toFinancialYearEnding = determineCurrentFinancialYear().endDate.getFullYear()
 
   let regionId
@@ -32,7 +32,7 @@ describe('Bill Runs - Setup - Fetch Latest Annual Bill Run Year dal', () => {
     })
 
     it('returns its financial year ending', async () => {
-      const result = await FetchLatestAnnualBillRunYearDal(regionId)
+      const result = await FetchLatestSentAnnualBillRunYearDal(regionId)
 
       expect(result).toEqual(toFinancialYearEnding)
     })
@@ -40,7 +40,7 @@ describe('Bill Runs - Setup - Fetch Latest Annual Bill Run Year dal', () => {
 
   describe('when there are no sent annual bill runs for the region', () => {
     it('returns 0', async () => {
-      const result = await FetchLatestAnnualBillRunYearDal(regionId)
+      const result = await FetchLatestSentAnnualBillRunYearDal(regionId)
 
       expect(result).toEqual(0)
     })
