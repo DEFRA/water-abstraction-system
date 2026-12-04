@@ -26,7 +26,7 @@ import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/gene
  *
  * @param {string} regionId - The UUID of the selected region
  *
- * @returns {integer} The latest annual bill run financial year end for the region
+ * @returns {Promise<number>} The financial year end of the latest 'sent' annual bill run for the region, else 0
  */
 export default async function fetchLatestAnnualBillRunYearDal(regionId) {
   const currentFinancialYear = determineCurrentFinancialYear()
