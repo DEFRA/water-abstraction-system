@@ -1,6 +1,6 @@
 /**
  * Fetches the years that have licences flagged for supplementary billing for the given region
- * @module FetchLicenceSupplementaryYearsService
+ * @module FetchLicenceSupplementaryYearsDal
  */
 
 import LicenceSupplementaryYearModel from 'water-abstraction-engine/models/licence-supplementary-year.model.js'
@@ -13,7 +13,7 @@ import LicenceSupplementaryYearModel from 'water-abstraction-engine/models/licen
  *
  * @returns {Promise<object[]>} An array of distinct years flagged for supplementary billing in descending order
  */
-export default async function fetchLicenceSupplementaryYearsService(regionId, twoPartTariff) {
+export default async function fetchLicenceSupplementaryYearsDal(regionId, twoPartTariff) {
   return LicenceSupplementaryYearModel.query()
     .distinct('financialYearEnd')
     .innerJoinRelated('licence')
