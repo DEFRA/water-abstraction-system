@@ -7,8 +7,8 @@ import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.
 
 // Things we need to stub
 import * as FetchLatestAnnualBillRunYearDal from '../../../../src/dal/bill-runs/setup/fetch-latest-annual-bill-run-year.dal.js'
-import * as FetchPresrocBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-presroc-bill-run-match.dal.js'
-import * as FetchSrocBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-sroc-bill-run-match.dal.js'
+import * as FetchUnsentPresrocBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-unsent-presroc-bill-run-match.dal.js'
+import * as FetchUnsentSrocBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-unsent-sroc-bill-run-match.dal.js'
 
 // Thing under test
 import DetermineBlockingSupplementaryService from '../../../../src/services/bill-runs/setup/determine-blocking-supplementary.service.js'
@@ -48,8 +48,8 @@ describe('Bill Runs - Setup - Determine Blocking Supplementary Bill Run service'
     }
 
     fetchLatestAnnualBillRunYearDalStub = vi.spyOn(FetchLatestAnnualBillRunYearDal, 'default')
-    fetchPresrocBillRunMatchDalStub = vi.spyOn(FetchPresrocBillRunMatchDal, 'default')
-    fetchSrocBillRunMatchDalStub = vi.spyOn(FetchSrocBillRunMatchDal, 'default')
+    fetchPresrocBillRunMatchDalStub = vi.spyOn(FetchUnsentPresrocBillRunMatchDal, 'default')
+    fetchSrocBillRunMatchDalStub = vi.spyOn(FetchUnsentSrocBillRunMatchDal, 'default')
   })
 
   afterEach(async () => {

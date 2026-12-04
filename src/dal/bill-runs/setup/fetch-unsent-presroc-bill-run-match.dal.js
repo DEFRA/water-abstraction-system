@@ -1,12 +1,12 @@
 /**
- * Fetches the first matching PRESROC bill run for a given region and financial year
- * @module FetchPresrocBillRunMatchDal
+ * Fetches the first matching unsent PRESROC bill run for a given region and financial year
+ * @module FetchUnsentPresrocBillRunMatchDal
  */
 
 import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 
 /**
- * Fetches the first matching PRESROC bill run for a given region and financial year
+ * Fetches the first matching unsent PRESROC bill run for a given region and financial year
  *
  * @param {string} regionId - The UUID of the selected region
  * @param {string} toFinancialYearEnding - The financial year to match

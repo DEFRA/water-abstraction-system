@@ -4,14 +4,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 // Test helpers
 import BillRunHelper from 'water-abstraction-engine/test/helpers/bill-run.helper.js'
 import RegionHelper from 'water-abstraction-engine/test/helpers/region.helper.js'
-import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/general.lib.js'
 
 // Thing under test
-import FetchSrocBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-sroc-bill-run-match.dal.js'
+import FetchUnsentPresrocBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-unsent-presroc-bill-run-match.dal.js'
 
-describe('Bill Runs - Setup - Fetch SROC Bill Run Match dal', () => {
-  const toFinancialYearEnding = determineCurrentFinancialYear().endDate.getFullYear()
-
+describe('Bill Runs - Setup - Fetch Unsent PRESROC Bill Run Match dal', () => {
   let billRun
   let region
 
@@ -21,9 +18,9 @@ describe('Bill Runs - Setup - Fetch SROC Bill Run Match dal', () => {
     billRun = await BillRunHelper.add({
       batchType: 'supplementary',
       regionId: region.id,
-      scheme: 'sroc',
+      scheme: 'alcs',
       status: 'ready',
-      toFinancialYearEnding
+      toFinancialYearEnding: 2022
     })
   })
 
@@ -33,7 +30,7 @@ describe('Bill Runs - Setup - Fetch SROC Bill Run Match dal', () => {
 
   describe('when there is a matching bill run', () => {
     it('returns the bill run and its region', async () => {
-      const result = await FetchSrocBillRunMatchDal(region.id, toFinancialYearEnding)
+      const result = await FetchUnsentPresrocBillRunMatchDal(region.id, 2022)
 
       expect(result).toEqual({
         batchType: 'supplementary',
@@ -44,10 +41,10 @@ describe('Bill Runs - Setup - Fetch SROC Bill Run Match dal', () => {
           displayName: region.displayName,
           id: region.id
         },
-        scheme: 'sroc',
+        scheme: 'alcs',
         status: 'ready',
         summer: billRun.summer,
-        toFinancialYearEnding
+        toFinancialYearEnding: 2022
       })
     })
   })
