@@ -2,10 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
+import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import BillRunError from '../../../../src/errors/bill-run.error.js'
 
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import GlobalNotifierStub from 'water-abstraction-engine/test/stubs/global-notifier.stub.js'
 import * as ChargingModuleGenerateBillRunRequest from '../../../../src/requests/charging-module/generate-bill-run.request.js'
 import * as ErrorBillRunDal from '../../../../src/dal/bill-runs/error-bill-run.dal.js'
@@ -13,6 +13,7 @@ import * as FetchChargeVersionsService from '../../../../src/services/bill-runs/
 import * as LegacyRefreshBillRunRequest from '../../../../src/requests/legacy/refresh-bill-run.request.js'
 import * as ProcessBillingPeriodService from '../../../../src/services/bill-runs/supplementary/process-billing-period.service.js'
 import * as UnflagUnbilledSupplementaryLicencesDal from '../../../../src/dal/bill-runs/unflag-unbilled-supplementary-licences.dal.js'
+import * as UpdateStatusDal from '../../../../src/dal/bill-runs/update-status.dal.js'
 
 // Thing under test
 import ProcessBillRunService from '../../../../src/services/bill-runs/supplementary/process-bill-run.service.js'
@@ -24,18 +25,13 @@ describe('Bill Runs - Supplementary - Process Bill Run service', () => {
   ]
   const billRun = { id: '410c84a5-39d3-441a-97ca-6104e14d00a2' }
 
-  let billRunPatchStub
   let chargingModuleGenerateBillRunRequestStub
   let legacyRefreshBillRunRequestStub
   let notifierStub
+  let updateStatusDalStub
 
   beforeEach(async () => {
-    billRunPatchStub = vi.fn().mockResolvedValue()
-
-    vi.spyOn(BillRunModel, 'query').mockReturnValue({
-      findById: vi.fn().mockReturnThis(),
-      patch: billRunPatchStub
-    })
+    updateStatusDalStub = vi.spyOn(UpdateStatusDal, 'default').mockResolvedValue()
 
     chargingModuleGenerateBillRunRequestStub = vi
       .spyOn(ChargingModuleGenerateBillRunRequest, 'default')
@@ -69,9 +65,9 @@ describe('Bill Runs - Supplementary - Process Bill Run service', () => {
       it('sets the bill run status first to "processing" and then to "empty"', async () => {
         await ProcessBillRunService(billRun, billingPeriods)
 
-        expect(billRunPatchStub).toHaveBeenCalledTimes(2)
-        expect(billRunPatchStub.mock.calls[0][0]).toEqual({ status: 'processing' })
-        expect(billRunPatchStub.mock.calls[1][0]).toEqual({ status: 'empty' })
+        expect(updateStatusDalStub).toHaveBeenCalledTimes(2)
+        expect(updateStatusDalStub).toHaveBeenNthCalledWith(1, billRun.id, 'processing')
+        expect(updateStatusDalStub).toHaveBeenNthCalledWith(2, billRun.id, 'empty')
       })
 
       it('logs the time taken', async () => {
@@ -94,8 +90,8 @@ describe('Bill Runs - Supplementary - Process Bill Run service', () => {
       it('sets the bill run status to "processing"', async () => {
         await ProcessBillRunService(billRun, billingPeriods)
 
-        expect(billRunPatchStub).toHaveBeenCalledOnce()
-        expect(billRunPatchStub.mock.calls[0][0]).toMatchObject({ status: 'processing' })
+        expect(updateStatusDalStub).toHaveBeenCalledOnce()
+        expect(updateStatusDalStub).toHaveBeenCalledWith(billRun.id, 'processing')
       })
 
       it('tells the charging module API to "generate" the bill run', async () => {
