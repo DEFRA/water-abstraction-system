@@ -19,6 +19,7 @@ import FetchChargeVersionsService from '../../../../src/services/bill-runs/suppl
 import * as ChargingModuleGenerateBillRunRequest from '../../../../src/requests/charging-module/generate-bill-run.request.js'
 import * as FetchPreviousTransactionsDal from '../../../../src/dal/bill-runs/fetch-previous-transactions.dal.js'
 import * as GenerateTransactionsService from '../../../../src/services/bill-runs/generate-transactions.service.js'
+import * as PersistBillDataDal from '../../../../src/dal/bill-runs/persist-bill-data.dal.js'
 import * as SendTransactionsService from '../../../../src/services/bill-runs/send-transactions.service.js'
 
 // Thing under test
@@ -42,6 +43,7 @@ describe('Bill Runs - Supplementary - Process Billing Period service', () => {
   let chargeVersion
   let chargeVersions
   let licence
+  let persistBillDataDalStub
   let region
 
   beforeEach(async () => {
@@ -55,6 +57,7 @@ describe('Bill Runs - Supplementary - Process Billing Period service', () => {
     billRun = await BillRunHelper.add({ regionId: region.id })
 
     vi.spyOn(FetchPreviousTransactionsDal, 'default').mockResolvedValue([])
+    persistBillDataDalStub = vi.spyOn(PersistBillDataDal, 'default').mockResolvedValue(true)
   })
 
   afterEach(async () => {
@@ -263,6 +266,7 @@ describe('Bill Runs - Supplementary - Process Billing Period service', () => {
         it('returns true (bill run is not empty)', async () => {
           const result = await ProcessBillingPeriodService(billRun, billingPeriod, chargeVersions)
 
+          expect(persistBillDataDalStub).toHaveBeenCalledOnce()
           expect(result).toBe(true)
         })
       })
