@@ -13,7 +13,7 @@ import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 // Thing under test
 import PersistBillDataDal from '../../../src/dal/bill-runs/persist-bill-data.dal.js'
 
-describe('Bill Runs - Annual - Persist Bill Data dal', () => {
+describe('Bill Runs - Persist Bill Data dal', () => {
   let bill
   let billLicences
   let transactions
