@@ -39,7 +39,7 @@
     "ioredis": "^5.3.2",
     "postcode-validator": "^3.10.5",
     "sass": "^1.64.2",
-    "tar": "^7.5.7",
+    "tar": "^8.0.3",
     "water-abstraction-engine": "github:DEFRA/water-abstraction-engine#main"
   },
   "devDependencies": {
