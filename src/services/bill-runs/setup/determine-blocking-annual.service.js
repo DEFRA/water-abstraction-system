@@ -3,11 +3,11 @@
  * @module DetermineBlockingAnnualService
  */
 
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/general.lib.js'
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
-import FetchLiveBillRunService from './fetch-live-bill-run.service.js'
+import FetchAnnualBillRunMatchDal from '../../../dal/bill-runs/setup/fetch-annual-bill-run-match.dal.js'
+import FetchLiveBillRunDal from '../../../dal/bill-runs/setup/fetch-live-bill-run.dal.js'
 
 /**
  * Determines if an existing bill run will block a user from creating a new annual bill run
@@ -34,32 +34,16 @@ import FetchLiveBillRunService from './fetch-live-bill-run.service.js'
 export default async function determineBlockingAnnualService(regionId) {
   const toFinancialYearEnding = _toFinancialYearEnding()
 
-  let match = await _fetchMatches(regionId, toFinancialYearEnding)
+  let match = await FetchAnnualBillRunMatchDal(regionId, toFinancialYearEnding)
 
   if (!match) {
-    match = await FetchLiveBillRunService(regionId, toFinancialYearEnding)
+    match = await FetchLiveBillRunDal(regionId, toFinancialYearEnding)
   }
 
   const matches = match ? [match] : []
   const trigger = match ? engineTriggers.neither : engineTriggers.current
 
   return { matches, toFinancialYearEnding, trigger }
-}
-
-async function _fetchMatches(regionId, toFinancialYearEnding) {
-  return BillRunModel.query()
-    .select(['id', 'batchType', 'billRunNumber', 'createdAt', 'scheme', 'status', 'summer', 'toFinancialYearEnding'])
-    .where('regionId', regionId)
-    .where('batchType', 'annual')
-    .where('toFinancialYearEnding', toFinancialYearEnding)
-    .whereNotIn('status', ['cancel', 'empty', 'error'])
-    .orderBy([{ column: 'createdAt', order: 'desc' }])
-    .withGraphFetched('region')
-    .modifyGraph('region', (builder) => {
-      builder.select(['id', 'displayName'])
-    })
-    .limit(1)
-    .first()
 }
 
 function _toFinancialYearEnding() {

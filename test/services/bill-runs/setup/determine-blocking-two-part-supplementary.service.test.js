@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
+import * as FetchLiveTptBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-live-tpt-bill-run-match.dal.js'
+import * as FetchSentTptAnnualBillRunYearDal from '../../../../src/dal/bill-runs/setup/fetch-sent-tpt-annual-bill-run-year.dal.js'
 
 // Thing under test
 import DetermineBlockingTwoPartSupplementaryService from '../../../../src/services/bill-runs/setup/determine-blocking-two-part-supplementary.service.js'
@@ -13,18 +14,13 @@ import DetermineBlockingTwoPartSupplementaryService from '../../../../src/servic
 describe('Bill Runs - Setup - Determine Blocking Two Part Supplementary Bill Run service', () => {
   const regionId = '292fe1c3-c9d4-47dd-a01b-0ac916497af5'
 
-  let billRunQueryStub
-  let lastAnnualMatch
+  let fetchSentTptAnnualBillRunYearDalStub
+  let fetchLiveTptBillRunMatchDalStub
   let match
   let year
 
   beforeEach(() => {
     year = 2024
-
-    lastAnnualMatch = {
-      id: 'abd2733b-32c7-4b24-b32d-cefc96ca697a',
-      toFinancialYearEnding: year
-    }
 
     match = {
       batchType: 'two_part_tariff',
@@ -37,15 +33,8 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Supplementary Bill Run
       toFinancialYearEnding: year
     }
 
-    billRunQueryStub = {
-      limit: vi.fn().mockReturnThis(),
-      modifyGraph: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      select: vi.fn().mockReturnThis(),
-      where: vi.fn().mockReturnThis(),
-      whereIn: vi.fn().mockReturnThis(),
-      withGraphFetched: vi.fn().mockReturnThis()
-    }
+    fetchSentTptAnnualBillRunYearDalStub = vi.spyOn(FetchSentTptAnnualBillRunYearDal, 'default')
+    fetchLiveTptBillRunMatchDalStub = vi.spyOn(FetchLiveTptBillRunMatchDal, 'default')
   })
 
   afterEach(async () => {
@@ -54,16 +43,8 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Supplementary Bill Run
 
   describe('when there is a live bill run', () => {
     beforeEach(() => {
-      billRunQueryStub.first = vi
-        .fn()
-        // Find last annual bill run
-
-        .mockResolvedValueOnce(lastAnnualMatch)
-        // Find matching bill run
-
-        .mockResolvedValueOnce(match)
-
-      vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
+      fetchSentTptAnnualBillRunYearDalStub.mockResolvedValue(year)
+      fetchLiveTptBillRunMatchDalStub.mockResolvedValue(match)
     })
 
     it('returns the match and determines that neither engine can be triggered', async () => {
@@ -75,16 +56,8 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Supplementary Bill Run
 
   describe('when there is no live bill run', () => {
     beforeEach(() => {
-      billRunQueryStub.first = vi
-        .fn()
-        // Find last annual bill run
-
-        .mockResolvedValueOnce(lastAnnualMatch)
-        // Find matching bill run
-
-        .mockResolvedValueOnce(null)
-
-      vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
+      fetchSentTptAnnualBillRunYearDalStub.mockResolvedValue(year)
+      fetchLiveTptBillRunMatchDalStub.mockResolvedValue(undefined)
     })
 
     it('returns no matches and determines that the "current" engine can be triggered', async () => {
@@ -96,9 +69,8 @@ describe('Bill Runs - Setup - Determine Blocking Two Part Supplementary Bill Run
 
   describe('when the two-part tariff annual bill run for the region has not been run for the selected year (it is outstanding)', () => {
     beforeEach(() => {
-      billRunQueryStub.first = vi.fn().mockResolvedValue(null)
-
-      vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
+      fetchSentTptAnnualBillRunYearDalStub.mockResolvedValue(0)
+      fetchLiveTptBillRunMatchDalStub.mockResolvedValue(undefined)
     })
 
     it("determines the 'toFinancialEndYear' to be 0 and that 'neither' engine can be triggered", async () => {

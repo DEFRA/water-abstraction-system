@@ -6,8 +6,8 @@ import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/gene
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
-import * as FetchLiveBillRunService from '../../../../src/services/bill-runs/setup/fetch-live-bill-run.service.js'
+import * as FetchAnnualBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-annual-bill-run-match.dal.js'
+import * as FetchLiveBillRunDal from '../../../../src/dal/bill-runs/setup/fetch-live-bill-run.dal.js'
 
 // Thing under test
 import DetermineBlockingAnnualService from '../../../../src/services/bill-runs/setup/determine-blocking-annual.service.js'
@@ -17,7 +17,7 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
   const regionId = '292fe1c3-c9d4-47dd-a01b-0ac916497af5'
   const toFinancialYearEnding = currentFinancialYear.endDate.getFullYear()
 
-  let billRunQueryStub
+  let fetchBillRunMatchesDalStub
   let match
 
   beforeEach(() => {
@@ -32,15 +32,7 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
       toFinancialYearEnding
     }
 
-    billRunQueryStub = {
-      limit: vi.fn().mockReturnThis(),
-      modifyGraph: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      select: vi.fn().mockReturnThis(),
-      where: vi.fn().mockReturnThis(),
-      whereNotIn: vi.fn().mockReturnThis(),
-      withGraphFetched: vi.fn().mockReturnThis()
-    }
+    fetchBillRunMatchesDalStub = vi.spyOn(FetchAnnualBillRunMatchDal, 'default')
   })
 
   afterEach(async () => {
@@ -49,10 +41,9 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
 
   describe('when there is a matching bill run', () => {
     beforeEach(() => {
-      billRunQueryStub.first = vi.fn().mockResolvedValue(match)
+      fetchBillRunMatchesDalStub.mockResolvedValue(match)
 
-      vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
-      vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue()
+      vi.spyOn(FetchLiveBillRunDal, 'default').mockResolvedValue()
     })
 
     it('returns the match and determines that neither engine can be triggered', async () => {
@@ -64,18 +55,18 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
     it('does not bother to check for live bill runs', async () => {
       await DetermineBlockingAnnualService(regionId)
 
-      expect(FetchLiveBillRunService.default).not.toHaveBeenCalled()
+      expect(FetchLiveBillRunDal.default).not.toHaveBeenCalled()
     })
   })
 
   describe('when there is no matching bill run', () => {
     beforeEach(() => {
-      billRunQueryStub.first = vi.fn().mockResolvedValue(null)
+      fetchBillRunMatchesDalStub.mockResolvedValue(undefined)
     })
 
     describe('and no live bill run', () => {
       beforeEach(() => {
-        vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue(null)
+        vi.spyOn(FetchLiveBillRunDal, 'default').mockResolvedValue(null)
       })
 
       it('returns no matches and determines that the "current" engine can be triggered', async () => {
@@ -90,7 +81,7 @@ describe('Bill Runs - Setup - Determine Blocking Annual Bill Run service', () =>
         match.batchType = 'supplementary'
         match.status = 'ready'
 
-        vi.spyOn(FetchLiveBillRunService, 'default').mockResolvedValue(match)
+        vi.spyOn(FetchLiveBillRunDal, 'default').mockResolvedValue(match)
       })
 
       it('returns the match and determines that neither engine can be triggered', async () => {

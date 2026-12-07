@@ -7,9 +7,9 @@ import LicenceSupplementaryYearHelper from 'water-abstraction-engine/test/helper
 import LicenceSupplementaryYearModel from 'water-abstraction-engine/models/licence-supplementary-year.model.js'
 
 // Thing under test
-import FetchLicenceSupplementaryYearsService from '../../../../src/services/bill-runs/setup/fetch-licence-supplementary-years.service.js'
+import FetchLicenceSupplementaryYearsDal from '../../../../src/dal/bill-runs/setup/fetch-licence-supplementary-years.dal.js'
 
-describe('Bill Runs - Setup - Fetch Licence Supplementary Years service', () => {
+describe('Bill Runs - Setup - Fetch Licence Supplementary Years dal', () => {
   const regionId = 'acbfbba3-d5ac-422e-9e48-8683c1797e86'
 
   let licence
@@ -37,7 +37,7 @@ describe('Bill Runs - Setup - Fetch Licence Supplementary Years service', () => 
     })
 
     it('returns an array of the years selected for supplementary billing', async () => {
-      const result = await FetchLicenceSupplementaryYearsService(regionId, twoPartTariff)
+      const result = await FetchLicenceSupplementaryYearsDal(regionId, twoPartTariff)
 
       expect(result).toEqual([{ financialYearEnd: 2024 }, { financialYearEnd: 2023 }, { financialYearEnd: 2022 }])
     })
@@ -55,7 +55,7 @@ describe('Bill Runs - Setup - Fetch Licence Supplementary Years service', () => 
     })
 
     it('returns an empty array', async () => {
-      const result = await FetchLicenceSupplementaryYearsService(regionId, twoPartTariff)
+      const result = await FetchLicenceSupplementaryYearsDal(regionId, twoPartTariff)
 
       expect(result).toEqual([])
     })

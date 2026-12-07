@@ -6,7 +6,9 @@ import { determineCurrentFinancialYear } from 'water-abstraction-engine/lib/gene
 import { engineTriggers } from 'water-abstraction-engine/lib/static-lookups.lib.js'
 
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
+import * as FetchLatestSentAnnualBillRunYearDal from '../../../../src/dal/bill-runs/setup/fetch-latest-sent-annual-bill-run-year.dal.js'
+import * as FetchLivePresrocBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-live-presroc-bill-run-match.dal.js'
+import * as FetchLiveSrocBillRunMatchDal from '../../../../src/dal/bill-runs/setup/fetch-live-sroc-bill-run-match.dal.js'
 
 // Thing under test
 import DetermineBlockingSupplementaryService from '../../../../src/services/bill-runs/setup/determine-blocking-supplementary.service.js'
@@ -16,17 +18,13 @@ describe('Bill Runs - Setup - Determine Blocking Supplementary Bill Run service'
   const regionId = '292fe1c3-c9d4-47dd-a01b-0ac916497af5'
   const toFinancialYearEnding = currentFinancialYear.endDate.getFullYear()
 
-  let billRunQueryStub
-  let lastAnnualMatch
+  let fetchLatestSentAnnualBillRunYearDalStub
+  let fetchLivePresrocBillRunMatchDalStub
+  let fetchLiveSrocBillRunMatchDalStub
   let preSrocMatch
   let srocMatch
 
   beforeEach(() => {
-    lastAnnualMatch = {
-      id: 'abd2733b-32c7-4b24-b32d-cefc96ca697a',
-      toFinancialYearEnding
-    }
-
     srocMatch = {
       batchType: 'supplementary',
       billRunNumber: 1045,
@@ -49,15 +47,9 @@ describe('Bill Runs - Setup - Determine Blocking Supplementary Bill Run service'
       toFinancialYearEnding: 2022
     }
 
-    billRunQueryStub = {
-      limit: vi.fn().mockReturnThis(),
-      modifyGraph: vi.fn().mockReturnThis(),
-      orderBy: vi.fn().mockReturnThis(),
-      select: vi.fn().mockReturnThis(),
-      where: vi.fn().mockReturnThis(),
-      whereIn: vi.fn().mockReturnThis(),
-      withGraphFetched: vi.fn().mockReturnThis()
-    }
+    fetchLatestSentAnnualBillRunYearDalStub = vi.spyOn(FetchLatestSentAnnualBillRunYearDal, 'default')
+    fetchLivePresrocBillRunMatchDalStub = vi.spyOn(FetchLivePresrocBillRunMatchDal, 'default')
+    fetchLiveSrocBillRunMatchDalStub = vi.spyOn(FetchLiveSrocBillRunMatchDal, 'default')
   })
 
   afterEach(async () => {
@@ -66,19 +58,9 @@ describe('Bill Runs - Setup - Determine Blocking Supplementary Bill Run service'
 
   describe('when there is a matching SROC bill run', () => {
     beforeEach(() => {
-      billRunQueryStub.first = vi
-        .fn()
-        // Find last annual bill run
-
-        .mockResolvedValueOnce(lastAnnualMatch)
-        // Find matching SROC
-
-        .mockResolvedValueOnce(srocMatch)
-        // Find matching PRESROC
-
-        .mockResolvedValueOnce(null)
-
-      vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
+      fetchLatestSentAnnualBillRunYearDalStub.mockResolvedValue(toFinancialYearEnding)
+      fetchLiveSrocBillRunMatchDalStub.mockResolvedValue(srocMatch)
+      fetchLivePresrocBillRunMatchDalStub.mockResolvedValue(undefined)
     })
 
     it('returns the match and determines that only the "old" engine can be triggered', async () => {
@@ -90,19 +72,9 @@ describe('Bill Runs - Setup - Determine Blocking Supplementary Bill Run service'
 
   describe('when there is a matching PRESROC bill run', () => {
     beforeEach(() => {
-      billRunQueryStub.first = vi
-        .fn()
-        // Find last annual bill run
-
-        .mockResolvedValueOnce(lastAnnualMatch)
-        // Find matching SROC
-
-        .mockResolvedValueOnce(null)
-        // Find matching PRESROC
-
-        .mockResolvedValueOnce(preSrocMatch)
-
-      vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
+      fetchLatestSentAnnualBillRunYearDalStub.mockResolvedValue(toFinancialYearEnding)
+      fetchLiveSrocBillRunMatchDalStub.mockResolvedValue(undefined)
+      fetchLivePresrocBillRunMatchDalStub.mockResolvedValue(preSrocMatch)
     })
 
     it('returns the match and determines that only the "current" engine can be triggered', async () => {
@@ -119,19 +91,9 @@ describe('Bill Runs - Setup - Determine Blocking Supplementary Bill Run service'
       srocMatch.batchType = 'annual'
       preSrocMatch.batchType = 'two_part_tariff'
 
-      billRunQueryStub.first = vi
-        .fn()
-        // Find last annual bill run
-
-        .mockResolvedValueOnce(lastAnnualMatch)
-        // Find matching SROC
-
-        .mockResolvedValueOnce(srocMatch)
-        // Find matching PRESROC
-
-        .mockResolvedValueOnce(preSrocMatch)
-
-      vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
+      fetchLatestSentAnnualBillRunYearDalStub.mockResolvedValue(toFinancialYearEnding)
+      fetchLiveSrocBillRunMatchDalStub.mockResolvedValue(srocMatch)
+      fetchLivePresrocBillRunMatchDalStub.mockResolvedValue(preSrocMatch)
     })
 
     it('returns both matches and determines that "neither" engine can be triggered', async () => {
@@ -147,19 +109,9 @@ describe('Bill Runs - Setup - Determine Blocking Supplementary Bill Run service'
 
   describe('when there are no matching bill runs', () => {
     beforeEach(() => {
-      billRunQueryStub.first = vi
-        .fn()
-        // Find last annual bill run
-
-        .mockResolvedValueOnce(lastAnnualMatch)
-        // Find matching SROC
-
-        .mockResolvedValueOnce(null)
-        // Find matching PRESROC
-
-        .mockResolvedValueOnce(null)
-
-      vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
+      fetchLatestSentAnnualBillRunYearDalStub.mockResolvedValue(toFinancialYearEnding)
+      fetchLiveSrocBillRunMatchDalStub.mockResolvedValue(undefined)
+      fetchLivePresrocBillRunMatchDalStub.mockResolvedValue(undefined)
     })
 
     it('returns no matches and determines that "both" engines can be triggered', async () => {
@@ -172,21 +124,9 @@ describe('Bill Runs - Setup - Determine Blocking Supplementary Bill Run service'
   describe('when annual bill run for the current financial year is outstanding', () => {
     describe('because the last one was for FY 2024 (SROC)', () => {
       beforeEach(() => {
-        lastAnnualMatch.toFinancialYearEnding = 2024
-
-        billRunQueryStub.first = vi
-          .fn()
-          // Find last annual bill run
-
-          .mockResolvedValueOnce(lastAnnualMatch)
-          // Find matching SROC
-
-          .mockResolvedValueOnce(null)
-          // Find matching PRESROC
-
-          .mockResolvedValueOnce(null)
-
-        vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
+        fetchLatestSentAnnualBillRunYearDalStub.mockResolvedValue(2024)
+        fetchLiveSrocBillRunMatchDalStub.mockResolvedValue(undefined)
+        fetchLivePresrocBillRunMatchDalStub.mockResolvedValue(undefined)
       })
 
       it("determines the 'toFinancialEndYear' to be the outstanding bill run's but allows both to be triggered", async () => {
@@ -203,19 +143,9 @@ describe('Bill Runs - Setup - Determine Blocking Supplementary Bill Run service'
     // from
     describe('when there are no annual bill runs for the selected region', () => {
       beforeEach(() => {
-        billRunQueryStub.first = vi
-          .fn()
-          // Find last annual bill run
-
-          .mockResolvedValueOnce(null)
-          // Find matching SROC
-
-          .mockResolvedValueOnce(null)
-          // Find matching PRESROC
-
-          .mockResolvedValueOnce(null)
-
-        vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
+        fetchLatestSentAnnualBillRunYearDalStub.mockResolvedValue(0)
+        fetchLiveSrocBillRunMatchDalStub.mockResolvedValue(undefined)
+        fetchLivePresrocBillRunMatchDalStub.mockResolvedValue(undefined)
       })
 
       it("determines the 'toFinancialEndYear' to be 0 and that 'neither' engine can be triggered", async () => {
@@ -229,21 +159,9 @@ describe('Bill Runs - Setup - Determine Blocking Supplementary Bill Run service'
     // SROC annual has not been run, so last year's is the latest. But never only PRESROC.
     describe('when the last annual bill run for the selected region was for FY 2022 (PRESROC)', () => {
       beforeEach(() => {
-        lastAnnualMatch.toFinancialYearEnding = 2022
-
-        billRunQueryStub.first = vi
-          .fn()
-          // Find last annual bill run
-
-          .mockResolvedValueOnce(lastAnnualMatch)
-          // Find matching SROC
-
-          .mockResolvedValueOnce(null)
-          // Find matching PRESROC
-
-          .mockResolvedValueOnce(null)
-
-        vi.spyOn(BillRunModel, 'query').mockReturnValue(billRunQueryStub)
+        fetchLatestSentAnnualBillRunYearDalStub.mockResolvedValue(2022)
+        fetchLiveSrocBillRunMatchDalStub.mockResolvedValue(undefined)
+        fetchLivePresrocBillRunMatchDalStub.mockResolvedValue(undefined)
       })
 
       it("determines the 'toFinancialEndYear' to be the outstanding bill run's and only allows 'old' to be triggered", async () => {

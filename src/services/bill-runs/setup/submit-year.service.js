@@ -5,7 +5,7 @@
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
-import FetchLicenceSupplementaryYearsService from './fetch-licence-supplementary-years.service.js'
+import FetchLicenceSupplementaryYearsDal from '../../../dal/bill-runs/setup/fetch-licence-supplementary-years.dal.js'
 import YearPresenter from '../../../presenters/bill-runs/setup/year.presenter.js'
 import YearValidator from '../../../validators/bill-runs/setup/year.validator.js'
 
@@ -42,7 +42,7 @@ export default async function submitYearService(sessionId, payload) {
 
   const regionId = session.region
   const twoPartTariffSupplementary = session.type === 'two_part_supplementary'
-  const licenceSupplementaryYears = await FetchLicenceSupplementaryYearsService(regionId, twoPartTariffSupplementary)
+  const licenceSupplementaryYears = await FetchLicenceSupplementaryYearsDal(regionId, twoPartTariffSupplementary)
 
   const pageData = YearPresenter(licenceSupplementaryYears, session)
 
