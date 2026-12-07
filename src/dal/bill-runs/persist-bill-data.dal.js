@@ -10,7 +10,8 @@ import TransactionModel from 'water-abstraction-engine/models/transaction.model.
 /**
  * Inserts the bill data for a billing account
  *
- * @param {object} bill - The bill to be created for the billing account
+ * @param {object|object[]} bill - The bill (or bills) to be created for the billing account. Objection's `insert()`
+ * accepts either a single object or an array of objects, so both work
  * @param {object[]} billLicences - The bill licences linked to the bill, one for each licence that generated
  * transactions
  * @param {object[]} transactions - The transactions linked to the bill licences, which have been sent to the Charging
