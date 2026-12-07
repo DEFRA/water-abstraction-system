@@ -3,9 +3,7 @@
  * @module FetchChargeVersionsService
  */
 
-import ChargeVersionModel from 'water-abstraction-engine/models/charge-version.model.js'
-import Objection from 'water-abstraction-engine/wrappers/objection.wrapper.js'
-import Workflow from 'water-abstraction-engine/models/workflow.model.js'
+import FetchChargeVersionsDal from '../../../dal/bill-runs/supplementary/fetch-charge-versions.dal.js'
 
 /**
  * Fetch all SROC charge versions to be processed as part of supplementary billing
@@ -28,76 +26,9 @@ import Workflow from 'water-abstraction-engine/models/workflow.model.js'
  * @returns {Promise<object>} Contains an array of unique licence IDs and array of charge versions to be processed
  */
 export default async function fetchChargeVersionsService(regionId, billingPeriod) {
-  const allChargeVersions = await _fetch(regionId, billingPeriod)
+  const allChargeVersions = await FetchChargeVersionsDal(regionId, billingPeriod)
 
   return _extractLicenceIdsThenRemoveNonChargeableChargeVersions(allChargeVersions)
-}
-
-async function _fetch(regionId, billingPeriod) {
-  const allChargeVersions = await ChargeVersionModel.query()
-    .select([
-      'chargeVersions.id',
-      'chargeVersions.scheme',
-      'chargeVersions.startDate',
-      'chargeVersions.endDate',
-      'chargeVersions.billingAccountId',
-      'chargeVersions.status'
-    ])
-    .innerJoinRelated('licence')
-    .where('licence.includeInSrocBilling', true)
-    .where('licence.regionId', regionId)
-    .where('chargeVersions.scheme', 'sroc')
-    .where('chargeVersions.startDate', '<=', billingPeriod.endDate)
-    .whereNot('chargeVersions.status', 'draft')
-    .whereNotExists(
-      Workflow.query()
-        .select(1)
-        .whereColumn('chargeVersions.licenceId', 'workflows.licenceId')
-        .whereNull('workflows.deletedAt')
-    )
-    .orderBy([{ column: 'chargeVersions.billingAccountId' }, { column: 'chargeVersions.licenceId' }])
-    .withGraphFetched('licence')
-    .modifyGraph('licence', (builder) => {
-      builder.select([
-        'id',
-        'licenceRef',
-        'waterUndertaker',
-        Objection.ref('licences.regions:historicalAreaCode').castText().as('historicalAreaCode'),
-        Objection.ref('licences.regions:regionalChargeArea').castText().as('regionalChargeArea'),
-        'startDate',
-        'expiredDate',
-        'lapsedDate',
-        'revokedDate'
-      ])
-    })
-    .withGraphFetched('licence.region')
-    .modifyGraph('licence.region', (builder) => {
-      builder.select(['id', 'chargeRegionId'])
-    })
-    .withGraphFetched('changeReason')
-    .modifyGraph('changeReason', (builder) => {
-      builder.select(['triggersMinimumCharge'])
-    })
-    .withGraphFetched('chargeReferences')
-    .modifyGraph('chargeReferences', (builder) => {
-      builder.select(['id', 'source', 'loss', 'volume', 'adjustments', 'additionalCharges', 'description'])
-    })
-    .withGraphFetched('chargeReferences.chargeCategory')
-    .modifyGraph('chargeReferences.chargeCategory', (builder) => {
-      builder.select(['reference', 'shortDescription'])
-    })
-    .withGraphFetched('chargeReferences.chargeElements')
-    .modifyGraph('chargeReferences.chargeElements', (builder) => {
-      builder.select([
-        'id',
-        'abstractionPeriodStartDay',
-        'abstractionPeriodStartMonth',
-        'abstractionPeriodEndDay',
-        'abstractionPeriodEndMonth'
-      ])
-    })
-
-  return allChargeVersions
 }
 
 /**
