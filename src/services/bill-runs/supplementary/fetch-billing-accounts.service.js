@@ -3,7 +3,7 @@
  * @module FetchBillingAccountsService
  */
 
-import BillingAccountModel from 'water-abstraction-engine/models/billing-account.model.js'
+import FetchBillingAccountNumbersDal from '../../../dal/bill-runs/supplementary/fetch-billing-account-numbers.dal.js'
 
 /**
  * Fetch all billing accounts for the supplied charge versions
@@ -14,7 +14,7 @@ import BillingAccountModel from 'water-abstraction-engine/models/billing-account
  */
 export default async function fetchBillingAccountsService(chargeVersions) {
   const uniqueBillingAccountIds = _extractUniqueBillingAccountIds(chargeVersions)
-  const billingAccountModels = await _fetch(uniqueBillingAccountIds)
+  const billingAccountModels = await FetchBillingAccountNumbersDal(uniqueBillingAccountIds)
 
   // The results come back from Objection as BillingAccountModels. Since we want to be clear that these are not
   // full-blown models, we turn them into plain objects using Objection's .toJSON() method
@@ -31,12 +31,6 @@ function _extractUniqueBillingAccountIds(chargeVersions) {
   // Creating a new set from allBillingAccountIds gives us just the unique ids. Objection does not accept sets in
   // .findByIds() so we spread it into an array
   return [...new Set(allBillingAccountIds)]
-}
-
-function _fetch(uniqueBillingAccountIds) {
-  return BillingAccountModel.query()
-    .select('id', 'accountNumber')
-    .findByIds([...uniqueBillingAccountIds])
 }
 
 function _makeObjects(models) {
