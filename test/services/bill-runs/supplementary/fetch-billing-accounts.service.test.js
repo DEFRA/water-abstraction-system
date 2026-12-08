@@ -1,35 +1,37 @@
 // Test framework
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
-import BillingAccountHelper from 'water-abstraction-engine/test/helpers/billing-account.helper.js'
+import BillingAccountModel from 'water-abstraction-engine/models/billing-account.model.js'
+import { generateAccountNumber, generateUUID } from 'water-abstraction-engine/test/generators.js'
+
+// Things we need to stub
+import * as FetchBillingAccountNumbersDal from '../../../../src/dal/bill-runs/supplementary/fetch-billing-account-numbers.dal.js'
 
 // Thing under test
 import FetchBillingAccountsService from '../../../../src/services/bill-runs/supplementary/fetch-billing-accounts.service.js'
 
 describe('Fetch Billing Accounts service', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   describe('when the service is called with an array of charge version', () => {
-    let expectedResult
     let billingAccounts
+    let fetchBillingAccountNumbersDalStub
 
-    beforeEach(async () => {
-      // We create three billing accounts but we will only be fetching the first two
-      billingAccounts = await Promise.all([
-        BillingAccountHelper.add(),
-        BillingAccountHelper.add(),
-        BillingAccountHelper.add()
-      ])
-
-      expectedResult = [
-        {
-          accountNumber: billingAccounts[0].accountNumber,
-          id: billingAccounts[0].id
-        },
-        {
-          accountNumber: billingAccounts[1].accountNumber,
-          id: billingAccounts[1].id
-        }
+    beforeEach(() => {
+      billingAccounts = [
+        { accountNumber: generateAccountNumber(), id: generateUUID() },
+        { accountNumber: generateAccountNumber(), id: generateUUID() }
       ]
+
+      // The DAL returns BillingAccountModel instances, which the service converts to plain objects
+      fetchBillingAccountNumbersDalStub = vi.spyOn(FetchBillingAccountNumbersDal, 'default').mockResolvedValue(
+        billingAccounts.map((billingAccount) => {
+          return BillingAccountModel.fromJson(billingAccount)
+        })
+      )
     })
 
     it('fetches the billing accounts that the charge versions link to', async () => {
@@ -38,14 +40,8 @@ describe('Fetch Billing Accounts service', () => {
         { billingAccountId: billingAccounts[1].id }
       ])
 
-      expect(result).toHaveLength(2)
-      expect(result).toEqual(
-        expect.arrayContaining(
-          expectedResult.map((item) => {
-            return expect.objectContaining(item)
-          })
-        )
-      )
+      expect(fetchBillingAccountNumbersDalStub).toHaveBeenCalledWith([billingAccounts[0].id, billingAccounts[1].id])
+      expect(result).toEqual(billingAccounts)
     })
   })
 })

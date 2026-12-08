@@ -10,7 +10,7 @@ import BillRunError from '../../../errors/bill-run.error.js'
 import DetermineChargePeriodService from '../determine-charge-period.service.js'
 import DetermineMinimumChargeService from '../determine-minimum-charge.service.js'
 import GenerateTransactionsService from '../generate-transactions.service.js'
-import PersistBillDataDal from '../../../dal/bill-runs/annual/persist-bill-data.dal.js'
+import PersistBillDataDal from '../../../dal/bill-runs/persist-bill-data.dal.js'
 import SendTransactionsService from '../send-transactions.service.js'
 
 import BillingConfig from '../../../config/billing.config.js'

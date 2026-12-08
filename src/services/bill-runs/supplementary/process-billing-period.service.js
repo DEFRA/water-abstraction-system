@@ -3,16 +3,14 @@
  * @module ProcessBillingPeriodService
  */
 
-import BillLicenceModel from 'water-abstraction-engine/models/bill-licence.model.js'
-import BillModel from 'water-abstraction-engine/models/bill.model.js'
 import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
-import TransactionModel from 'water-abstraction-engine/models/transaction.model.js'
 
 import BillRunError from '../../../errors/bill-run.error.js'
 import DetermineChargePeriodService from '../determine-charge-period.service.js'
 import DetermineMinimumChargeService from '../determine-minimum-charge.service.js'
 import FetchPreviousTransactionsDal from '../../../dal/bill-runs/fetch-previous-transactions.dal.js'
 import GenerateTransactionsService from '../generate-transactions.service.js'
+import PersistBillDataDal from '../../../dal/bill-runs/persist-bill-data.dal.js'
 import PreGenerateBillingDataService from './pre-generate-billing-data.service.js'
 import ProcessSupplementaryTransactionsService from '../process-supplementary-transactions.service.js'
 import SendTransactionsService from '../send-transactions.service.js'
@@ -141,11 +139,9 @@ async function _persistData(dataToPersist) {
     return false
   }
 
-  await TransactionModel.query().insert(dataToPersist.transactions)
-  await BillModel.query().insert(dataToPersist.bills)
-  await BillLicenceModel.query().insert(dataToPersist.billLicences)
+  const { bills, billLicences, transactions } = dataToPersist
 
-  return true
+  return PersistBillDataDal(bills, billLicences, transactions)
 }
 
 function _retrievePreGeneratedData(preGeneratedData, billingAccountId, licence) {

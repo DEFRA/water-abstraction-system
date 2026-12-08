@@ -13,6 +13,7 @@ import GenerateBillRunRequest from '../../../requests/charging-module/generate-b
 import ProcessBillingPeriodService from './process-billing-period.service.js'
 import RefreshBillRunRequest from '../../../requests/legacy/refresh-bill-run.request.js'
 import UnflagUnbilledSupplementaryLicencesDal from '../../../dal/bill-runs/unflag-unbilled-supplementary-licences.dal.js'
+import UpdateStatusDal from '../../../dal/bill-runs/update-status.dal.js'
 
 /**
  * Process a given bill run for the given billing periods. In this case, "process" means that we create the
@@ -27,7 +28,7 @@ export default async function processBillRunService(billRun, billingPeriods) {
   try {
     const startTime = currentTimeInNanoseconds()
 
-    await _updateStatus(billRunId, 'processing')
+    await UpdateStatusDal(billRunId, 'processing')
 
     await _processBillingPeriods(billingPeriods, billRun)
 
@@ -88,7 +89,7 @@ async function _finaliseBillRun(billRun, accumulatedLicenceIds, resultsOfProcess
   // If there are no bill licences then the bill run is considered empty. We just need to set the status to indicate
   // this in the UI
   if (!isPopulated) {
-    await _updateStatus(billRun.id, 'empty')
+    await UpdateStatusDal(billRun.id, 'empty')
 
     return
   }
@@ -102,8 +103,4 @@ async function _finaliseBillRun(billRun, accumulatedLicenceIds, resultsOfProcess
 
 function _logError(billRun, error) {
   globalThis.GlobalNotifier.omfg('Bill run process errored', { billRun }, error)
-}
-
-async function _updateStatus(billRunId, status) {
-  await BillRunModel.query().findById(billRunId).patch({ status })
 }
