@@ -40,36 +40,34 @@ function _verifications(verifications) {
   for (const verification of verifications) {
     const { verificationCode: code, createdAt, licenceDocumentHeaders, verifiedAt } = verification
 
-    const baseVerificationData = {
-      code,
-      count: licenceDocumentHeaders.length,
-      createdOn: formatLongDate(createdAt),
-      licenceHolder: null,
-      licenceRef: null,
-      link: null,
-      verifiedOn: verifiedAt ? formatLongDate(verifiedAt) : null
-    }
-
     // The legacy 'Add licence' journey can create a verification without its VerificationDocument (WATER-6010), so
     // show it rather than hide it
     if (licenceDocumentHeaders.length === 0) {
-      baseVerificationData.licenceHolder = 'Unknown due to error'
+      formattedVerifications.push({
+        code,
+        count: licenceDocumentHeaders.length,
+        createdOn: formatLongDate(createdAt),
+        licenceHolder: 'Unknown due to error',
+        licenceRef: null,
+        link: null,
+        verifiedOn: verifiedAt ? formatLongDate(verifiedAt) : null
+      })
 
-      formattedVerifications.push(baseVerificationData)
       continue
     }
 
     for (const licenceDocumentHeader of licenceDocumentHeaders) {
       const { id: licenceId, licenceRef, licenceVersions } = licenceDocumentHeader.licence
 
-      const verificationData = {
-        ...baseVerificationData,
+      formattedVerifications.push({
+        code,
+        count: licenceDocumentHeaders.length,
+        createdOn: formatLongDate(createdAt),
         licenceHolder: licenceVersions[0].company.name,
         licenceRef,
-        link: `/system/licences/${licenceId}/summary`
-      }
-
-      formattedVerifications.push(verificationData)
+        link: `/system/licences/${licenceId}/summary`,
+        verifiedOn: verifiedAt ? formatLongDate(verifiedAt) : null
+      })
     }
   }
 
