@@ -48,7 +48,9 @@
       {% endif %}
 
       {% set verificationLicenceLink %}
-        <a class="govuk-link" href="{{ verification.link }}">{{ verification.licenceRef }}</a>
+        {% if verification.link %}
+          <a class="govuk-link" href="{{ verification.link }}">{{ verification.licenceRef }}</a>
+        {% endif %}
       {% endset %}
 
       {% set licenceRefCell =
