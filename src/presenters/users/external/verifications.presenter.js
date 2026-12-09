@@ -40,18 +40,27 @@ function _verifications(verifications) {
   for (const verification of verifications) {
     const { verificationCode: code, createdAt, licenceDocumentHeaders, verifiedAt } = verification
 
+    const baseVerificationData = {
+      code,
+      count: licenceDocumentHeaders.length,
+      createdOn: formatLongDate(createdAt),
+      licenceHolder: null,
+      licenceRef: null,
+      link: null,
+      verifiedOn: verifiedAt ? formatLongDate(verifiedAt) : null
+    }
+
     for (const licenceDocumentHeader of licenceDocumentHeaders) {
       const { id: licenceId, licenceRef, licenceVersions } = licenceDocumentHeader.licence
 
-      formattedVerifications.push({
-        code,
-        count: licenceDocumentHeaders.length,
-        createdOn: formatLongDate(createdAt),
+      const verificationData = {
+        ...baseVerificationData,
         licenceHolder: licenceVersions[0].company.name,
         licenceRef,
-        link: `/system/licences/${licenceId}/summary`,
-        verifiedOn: verifiedAt ? formatLongDate(verifiedAt) : null
-      })
+        link: `/system/licences/${licenceId}/summary`
+      }
+
+      formattedVerifications.push(verificationData)
     }
   }
 
