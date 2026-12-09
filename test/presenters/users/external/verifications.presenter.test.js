@@ -96,7 +96,7 @@ describe('Users - External - Verifications Presenter', () => {
         })
       })
 
-      describe('when the verification errored (VerificationDocument was not created)', () => {
+      describe('when the verification errored (a VerificationDocument was not created)', () => {
         it('returns a count of "0" for that code', () => {
           const result = VerificationsPresenter(user, verifications, viewingUserScope, back)
 
@@ -106,7 +106,7 @@ describe('Users - External - Verifications Presenter', () => {
     })
 
     describe('the "licenceHolder" property', () => {
-      describe('when the verification was created successfully (VerificationDocuments was created)', () => {
+      describe('when the verification was created successfully (a VerificationDocument was created)', () => {
         it('returns the licence holder name', () => {
           const result = VerificationsPresenter(user, verifications, viewingUserScope, back)
 
@@ -122,7 +122,7 @@ describe('Users - External - Verifications Presenter', () => {
         })
       })
 
-      describe('when the verification errored (VerificationDocument was not created)', () => {
+      describe('when the verification errored (a VerificationDocument was not created)', () => {
         it('returns "Unknown due to error" for the licence holder', () => {
           const result = VerificationsPresenter(user, verifications, viewingUserScope, back)
 
@@ -132,7 +132,7 @@ describe('Users - External - Verifications Presenter', () => {
     })
 
     describe('the "licenceRef" property', () => {
-      describe('when the verification was created successfully (VerificationDocuments was created)', () => {
+      describe('when the verification was created successfully (a VerificationDocument was created)', () => {
         it('returns the licence reference', () => {
           const result = VerificationsPresenter(user, verifications, viewingUserScope, back)
 
@@ -148,7 +148,7 @@ describe('Users - External - Verifications Presenter', () => {
         })
       })
 
-      describe('when the verification errored (VerificationDocument was not created)', () => {
+      describe('when the verification errored (a VerificationDocument was not created)', () => {
         it('returns null for the licence reference', () => {
           const result = VerificationsPresenter(user, verifications, viewingUserScope, back)
 
@@ -158,7 +158,7 @@ describe('Users - External - Verifications Presenter', () => {
     })
 
     describe('the "link" property', () => {
-      describe('when the verification was created successfully (VerificationDocuments was created)', () => {
+      describe('when the verification was created successfully (a VerificationDocument was created)', () => {
         it('returns the link to the licence', () => {
           const result = VerificationsPresenter(user, verifications, viewingUserScope, back)
 
@@ -174,7 +174,7 @@ describe('Users - External - Verifications Presenter', () => {
         })
       })
 
-      describe('when the verification errored (VerificationDocument was not created)', () => {
+      describe('when the verification errored (a VerificationDocument was not created)', () => {
         it('returns null for the link to the licence', () => {
           const result = VerificationsPresenter(user, verifications, viewingUserScope, back)
 
