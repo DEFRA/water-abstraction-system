@@ -50,12 +50,8 @@ function _verifications(verifications) {
       verifiedOn: verifiedAt ? formatLongDate(verifiedAt) : null
     }
 
-    // WATER-6010 records an instance when the legacy 'Add licence' journey managed to create a verification but failed
-    // to create the verification document record, which is the link to the licence. This meant a situation where the
-    // customer reported an issue with their verification, but the business could see no record of one having been sent.
-    //
-    // To avoid this confusion in future, and in case there are any more we don't know about, we updated the logic to
-    // handle this case
+    // The legacy 'Add licence' journey can create a verification without its VerificationDocument (WATER-6010), so
+    // show it rather than hide it
     if (licenceDocumentHeaders.length === 0) {
       baseVerificationData.licenceHolder = 'Unknown due to error'
 
