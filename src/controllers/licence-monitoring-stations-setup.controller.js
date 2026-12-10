@@ -87,11 +87,7 @@ export async function submitLicenceNumber(request, h) {
     return h.view(`licence-monitoring-stations/setup/licence-number.njk`, pageData)
   }
 
-  if (pageData.checkPageVisited) {
-    return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
-  }
-
-  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/full-condition`)
+  return h.redirect(pageData.redirectUrl)
 }
 
 export async function submitStopOrReduce(request, h) {

@@ -6,6 +6,7 @@
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
+import { checkUrl } from 'water-abstraction-engine/lib/check-page.lib.js'
 
 import FetchLicenceDal from '../../../dal/licence-monitoring-stations/setup/fetch-licence.dal.js'
 import LicenceNumberPresenter from '../../../presenters/licence-monitoring-stations/setup/licence-number.presenter.js'
@@ -32,7 +33,7 @@ export default async function submitLicenceNumberService(sessionId, payload) {
     await _save(session, payload, licence, licenceRefChanged)
 
     return {
-      checkPageVisited: session.checkPageVisited
+      redirectUrl: checkUrl(session, `/system/licence-monitoring-stations/setup/${sessionId}/full-condition`)
     }
   }
 
