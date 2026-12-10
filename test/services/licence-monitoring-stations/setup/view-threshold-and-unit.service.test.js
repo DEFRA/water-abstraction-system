@@ -8,9 +8,9 @@ import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.j
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 // Thing under test
-import ThresholdAndUnitService from '../../../../src/services/licence-monitoring-stations/setup/threshold-and-unit.service.js'
+import ViewThresholdAndUnitService from '../../../../src/services/licence-monitoring-stations/setup/view-threshold-and-unit.service.js'
 
-describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () => {
+describe('Licence Monitoring Stations - Setup - View Threshold and Unit service', () => {
   let session
   let sessionData
 
@@ -28,13 +28,13 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () 
 
   describe('when called', () => {
     it('fetches the current setup session record', async () => {
-      const result = await ThresholdAndUnitService(session.id)
+      const result = await ViewThresholdAndUnitService(session.id)
 
       expect(result.sessionId).toEqual(session.id)
     })
 
     it('returns page data for the view', async () => {
-      const result = await ThresholdAndUnitService(session.id)
+      const result = await ViewThresholdAndUnitService(session.id)
 
       expect(result).toMatchObject({
         backLink: '/system/monitoring-stations/e1c44f9b-51c2-4aee-a518-5509d6f05869',

@@ -15,12 +15,12 @@ import * as SubmitFullConditionService from '../../src/services/licence-monitori
 import * as SubmitLicenceNumberService from '../../src/services/licence-monitoring-stations/setup/submit-licence-number.service.js'
 import * as SubmitStopOrReduceService from '../../src/services/licence-monitoring-stations/setup/submit-stop-or-reduce.service.js'
 import * as SubmitThresholdAndUnitService from '../../src/services/licence-monitoring-stations/setup/submit-threshold-and-unit.service.js'
-import * as ThresholdAndUnitService from '../../src/services/licence-monitoring-stations/setup/threshold-and-unit.service.js'
 import * as ViewAbstractionPeriodService from '../../src/services/licence-monitoring-stations/setup/view-abstraction-period.service.js'
 import * as ViewCheckService from '../../src/services/licence-monitoring-stations/setup/view-check.service.js'
 import * as ViewFullConditionService from '../../src/services/licence-monitoring-stations/setup/view-full-condition.service.js'
 import * as ViewLicenceNumberService from '../../src/services/licence-monitoring-stations/setup/view-licence-number.service.js'
 import * as ViewStopOrReduceService from '../../src/services/licence-monitoring-stations/setup/view-stop-or-reduce.service.js'
+import * as ViewThresholdAndUnitService from '../../src/services/licence-monitoring-stations/setup/view-threshold-and-unit.service.js'
 
 // For running our service
 import { init } from '../../src/server.js'
@@ -437,7 +437,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     describe('GET', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
-          vi.spyOn(ThresholdAndUnitService, 'default').mockResolvedValue({
+          vi.spyOn(ViewThresholdAndUnitService, 'default').mockResolvedValue({
             monitoringStationLabel: 'Station Label',
             pageTitle: 'What is the licence hands-off flow or level threshold?',
             sessionId

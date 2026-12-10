@@ -10,12 +10,12 @@ import SubmitFullConditionService from '../services/licence-monitoring-stations/
 import SubmitLicenceNumberService from '../services/licence-monitoring-stations/setup/submit-licence-number.service.js'
 import SubmitStopOrReduceService from '../services//licence-monitoring-stations/setup/submit-stop-or-reduce.service.js'
 import SubmitThresholdAndUnitService from '../services/licence-monitoring-stations/setup/submit-threshold-and-unit.service.js'
-import ThresholdAndUnitService from '../services/licence-monitoring-stations/setup/threshold-and-unit.service.js'
 import ViewAbstractionPeriodService from '../services/licence-monitoring-stations/setup/view-abstraction-period.service.js'
 import ViewCheckService from '../services/licence-monitoring-stations/setup/view-check.service.js'
 import ViewFullConditionService from '../services/licence-monitoring-stations/setup/view-full-condition.service.js'
 import ViewLicenceNumberService from '../services/licence-monitoring-stations/setup/view-licence-number.service.js'
 import ViewStopOrReduceService from '../services/licence-monitoring-stations/setup/view-stop-or-reduce.service.js'
+import ViewThresholdAndUnitService from '../services/licence-monitoring-stations/setup/view-threshold-and-unit.service.js'
 
 export async function submitAbstractionPeriod(request, h) {
   const {
@@ -132,14 +132,6 @@ export async function submitThresholdAndUnit(request, h) {
   return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`)
 }
 
-export async function thresholdAndUnit(request, h) {
-  const { sessionId } = request.params
-
-  const pageData = await ThresholdAndUnitService(sessionId)
-
-  return h.view('licence-monitoring-stations/setup/threshold-and-unit.njk', pageData)
-}
-
 export async function viewAbstractionPeriod(request, h) {
   const {
     params: { sessionId }
@@ -186,4 +178,12 @@ export async function viewStopOrReduce(request, h) {
   const pageData = await ViewStopOrReduceService(sessionId)
 
   return h.view(`licence-monitoring-stations/setup/stop-or-reduce.njk`, pageData)
+}
+
+export async function viewThresholdAndUnit(request, h) {
+  const { sessionId } = request.params
+
+  const pageData = await ViewThresholdAndUnitService(sessionId)
+
+  return h.view('licence-monitoring-stations/setup/threshold-and-unit.njk', pageData)
 }

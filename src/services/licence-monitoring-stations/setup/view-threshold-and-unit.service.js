@@ -1,7 +1,7 @@
 /**
  * Orchestrates fetching and presenting the data for `/licence-monitoring-stations/setup/{sessionId}/threshold-and-unit`
  * page
- * @module ThresholdAndUnitService
+ * @module ViewThresholdAndUnitService
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
@@ -19,7 +19,7 @@ import ThresholdAndUnitPresenter from '../../../presenters/licence-monitoring-st
  *
  * @returns {Promise<object>} The view data for the threshold and unit page
  */
-export default async function thresholdAndUnitService(sessionId) {
+export default async function viewThresholdAndUnitService(sessionId) {
   const session = await FetchSessionDal(sessionId)
 
   const formattedData = ThresholdAndUnitPresenter(session)
