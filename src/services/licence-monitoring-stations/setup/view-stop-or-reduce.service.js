@@ -1,6 +1,6 @@
 /**
  * Orchestrates fetching and presenting the data for `/licence-monitoring-stations/setup/{sessionId}/stop-or-reduce` page
- * @module StopOrReduceService
+ * @module ViewStopOrReduceService
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
@@ -14,7 +14,7 @@ import StopOrReducePresenter from '../../../presenters/licence-monitoring-statio
  *
  * @returns {Promise<object>} - The data formatted for the view template
  */
-export default async function stopOrReduceService(sessionId) {
+export default async function viewStopOrReduceService(sessionId) {
   const session = await FetchSessionDal(sessionId)
 
   const pageData = StopOrReducePresenter(session)

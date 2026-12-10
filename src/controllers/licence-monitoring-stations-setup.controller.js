@@ -4,7 +4,6 @@
  */
 
 import InitiateSessionService from '../services/licence-monitoring-stations/setup/initiate-session.service.js'
-import StopOrReduceService from '../services/licence-monitoring-stations/setup/stop-or-reduce.service.js'
 import SubmitAbstractionPeriodService from '../services/licence-monitoring-stations/setup/submit-abstraction-period.service.js'
 import SubmitCheckService from '../services/licence-monitoring-stations/setup/submit-check.service.js'
 import SubmitFullConditionService from '../services/licence-monitoring-stations/setup/submit-full-condition.service.js'
@@ -16,6 +15,7 @@ import ViewAbstractionPeriodService from '../services/licence-monitoring-station
 import ViewCheckService from '../services/licence-monitoring-stations/setup/view-check.service.js'
 import ViewFullConditionService from '../services/licence-monitoring-stations/setup/view-full-condition.service.js'
 import ViewLicenceNumberService from '../services/licence-monitoring-stations/setup/view-licence-number.service.js'
+import ViewStopOrReduceService from '../services/licence-monitoring-stations/setup/view-stop-or-reduce.service.js'
 
 export async function submitAbstractionPeriod(request, h) {
   const {
@@ -92,14 +92,6 @@ export async function submitSetup(request, h) {
   const sessionId = await InitiateSessionService(monitoringStationId)
 
   return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/threshold-and-unit`)
-}
-
-export async function stopOrReduce(request, h) {
-  const { sessionId } = request.params
-
-  const pageData = await StopOrReduceService(sessionId)
-
-  return h.view(`licence-monitoring-stations/setup/stop-or-reduce.njk`, pageData)
 }
 
 export async function submitStopOrReduce(request, h) {
@@ -186,4 +178,12 @@ export async function viewLicenceNumber(request, h) {
   const pageData = await ViewLicenceNumberService(sessionId)
 
   return h.view(`licence-monitoring-stations/setup/licence-number.njk`, pageData)
+}
+
+export async function viewStopOrReduce(request, h) {
+  const { sessionId } = request.params
+
+  const pageData = await ViewStopOrReduceService(sessionId)
+
+  return h.view(`licence-monitoring-stations/setup/stop-or-reduce.njk`, pageData)
 }

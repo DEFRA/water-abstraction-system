@@ -5,7 +5,6 @@
  */
 
 import {
-  stopOrReduce,
   submitAbstractionPeriod,
   submitCheck,
   submitFullCondition,
@@ -17,7 +16,8 @@ import {
   viewAbstractionPeriod,
   viewCheck,
   viewFullCondition,
-  viewLicenceNumber
+  viewLicenceNumber,
+  viewStopOrReduce
 } from '../controllers/licence-monitoring-stations-setup.controller.js'
 
 export default [
@@ -65,7 +65,7 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: stopOrReduce
+      handler: viewStopOrReduce
     },
     path: '/licence-monitoring-stations/setup/{sessionId}/stop-or-reduce'
   },
