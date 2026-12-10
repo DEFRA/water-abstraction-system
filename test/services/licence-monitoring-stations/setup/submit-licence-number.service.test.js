@@ -153,7 +153,17 @@ describe('Licence Monitoring Stations - Setup - Licence Number Service', () => {
 
       expect(result).toEqual({
         backLink: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`,
-        error: { text: 'Licence could not be found' },
+        error: {
+          errorList: [
+            {
+              href: '#licenceRef',
+              text: 'Licence could not be found'
+            }
+          ],
+          licenceRef: {
+            text: 'Licence could not be found'
+          }
+        },
         licenceRef: '1234567890',
         monitoringStationLabel: 'LABEL',
         pageTitle: 'Enter the licence number this threshold applies to'
@@ -171,7 +181,17 @@ describe('Licence Monitoring Stations - Setup - Licence Number Service', () => {
 
       expect(result).toEqual({
         backLink: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`,
-        error: { text: 'Enter a licence number' },
+        error: {
+          errorList: [
+            {
+              href: '#licenceRef',
+              text: 'Enter a licence number'
+            }
+          ],
+          licenceRef: {
+            text: 'Enter a licence number'
+          }
+        },
         licenceRef: null,
         monitoringStationLabel: 'LABEL',
         pageTitle: 'Enter the licence number this threshold applies to'

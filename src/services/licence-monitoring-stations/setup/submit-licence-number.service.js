@@ -5,6 +5,7 @@
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
+import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
 import FetchLicenceDal from '../../../dal/licence-monitoring-stations/setup/fetch-licence.dal.js'
 import LicenceNumberPresenter from '../../../presenters/licence-monitoring-stations/setup/licence-number.presenter.js'
@@ -26,13 +27,9 @@ export default async function submitLicenceNumberService(sessionId, payload) {
   const validationResult = await _validate(payload, licence)
 
   if (!validationResult) {
-    // If the submitted licence ref is different to what we already have in the session then all the info on the
-    // following pages (condition and abstraction period) is invalid, so we ensure the checkPageVisited flag is false
-    // and save the new values to the session.
-    if (payload.licenceRef !== session.licenceRef) {
-      session.checkPageVisited = false
-      await _save(session, payload, licence)
-    }
+    const licenceRefChanged = payload.licenceRef !== session.licenceRef
+
+    await _save(session, payload, licence, licenceRefChanged)
 
     return {
       checkPageVisited: session.checkPageVisited
@@ -47,9 +44,14 @@ export default async function submitLicenceNumberService(sessionId, payload) {
   }
 }
 
-async function _save(session, payload, licence) {
+async function _save(session, payload, licence, licenceRefChanged) {
   session.licenceId = licence.id
   session.licenceRef = payload.licenceRef
+
+  // Changing the licence ref invalidates the current journey, so users need to complete it again
+  if (licenceRefChanged) {
+    session.checkPageVisited = false
+  }
 
   await session.$update()
 }
@@ -61,15 +63,7 @@ function _submittedSessionData(session, payload) {
 }
 
 async function _validate(payload, licence) {
-  const validation = LicenceNumberValidator(payload, licence)
+  const validationResult = LicenceNumberValidator(payload, licence)
 
-  if (!validation.error) {
-    return null
-  }
-
-  const { message } = validation.error.details[0]
-
-  return {
-    text: message
-  }
+  return formatValidationResult(validationResult)
 }
