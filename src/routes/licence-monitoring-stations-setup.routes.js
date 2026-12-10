@@ -5,11 +5,11 @@
  */
 
 import {
+  setup,
   submitAbstractionPeriod,
   submitCheck,
   submitFullCondition,
   submitLicenceNumber,
-  submitSetup,
   submitStopOrReduce,
   submitThresholdAndUnit,
   viewAbstractionPeriod,
@@ -29,7 +29,7 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: submitSetup
+      handler: setup
     },
     path: '/licence-monitoring-stations/setup'
   },

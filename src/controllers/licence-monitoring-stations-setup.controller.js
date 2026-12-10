@@ -17,6 +17,14 @@ import ViewLicenceNumberService from '../services/licence-monitoring-stations/se
 import ViewStopOrReduceService from '../services/licence-monitoring-stations/setup/view-stop-or-reduce.service.js'
 import ViewThresholdAndUnitService from '../services/licence-monitoring-stations/setup/view-threshold-and-unit.service.js'
 
+export async function setup(request, h) {
+  const { monitoringStationId } = request.payload
+
+  const sessionId = await InitiateSessionService(monitoringStationId)
+
+  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/threshold-and-unit`)
+}
+
 export async function submitAbstractionPeriod(request, h) {
   const {
     params: { sessionId },
@@ -84,14 +92,6 @@ export async function submitLicenceNumber(request, h) {
   }
 
   return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/full-condition`)
-}
-
-export async function submitSetup(request, h) {
-  const { monitoringStationId } = request.payload
-
-  const sessionId = await InitiateSessionService(monitoringStationId)
-
-  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/threshold-and-unit`)
 }
 
 export async function submitStopOrReduce(request, h) {
