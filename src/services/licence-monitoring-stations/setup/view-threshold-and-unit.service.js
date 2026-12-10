@@ -22,9 +22,9 @@ import ThresholdAndUnitPresenter from '../../../presenters/licence-monitoring-st
 export default async function viewThresholdAndUnitService(sessionId) {
   const session = await FetchSessionDal(sessionId)
 
-  const formattedData = ThresholdAndUnitPresenter(session)
+  const pageData = ThresholdAndUnitPresenter(session)
 
   return {
-    ...formattedData
+    ...pageData
   }
 }
