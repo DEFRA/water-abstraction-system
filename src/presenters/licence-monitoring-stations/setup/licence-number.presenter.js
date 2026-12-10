@@ -16,9 +16,12 @@ export default function licenceNumberPresenter(session) {
   const { label, licenceRef } = session
 
   return {
-    backLink: checkUrl(session, `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`),
+    backLink: {
+      href: checkUrl(session, `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`),
+      text: 'Back'
+    },
     licenceRef,
-    monitoringStationLabel: label,
-    pageTitle: 'Enter the licence number this threshold applies to'
+    pageTitle: 'Enter the licence number this threshold applies to',
+    pageTitleCaption: label
   }
 }

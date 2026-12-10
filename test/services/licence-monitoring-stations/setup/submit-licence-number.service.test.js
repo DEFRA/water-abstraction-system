@@ -32,7 +32,8 @@ describe('Licence Monitoring Stations - Setup - Licence Number Service', () => {
     })
 
     sessionData = {
-      label: 'LABEL'
+      id: generateUUID(),
+      label: 'MONITORING STATION X'
     }
 
     session = SessionModelStub(sessionData)
@@ -152,7 +153,10 @@ describe('Licence Monitoring Stations - Setup - Licence Number Service', () => {
       const result = await SubmitLicenceNumberService(session.id, payload)
 
       expect(result).toEqual({
-        backLink: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`,
+        backLink: {
+          href: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`,
+          text: 'Back'
+        },
         error: {
           errorList: [
             {
@@ -164,9 +168,9 @@ describe('Licence Monitoring Stations - Setup - Licence Number Service', () => {
             text: 'Licence could not be found'
           }
         },
-        licenceRef: '1234567890',
-        monitoringStationLabel: 'LABEL',
-        pageTitle: 'Enter the licence number this threshold applies to'
+        licenceRef: payload.licenceRef,
+        pageTitle: 'Enter the licence number this threshold applies to',
+        pageTitleCaption: session.label
       })
     })
   })
@@ -180,7 +184,10 @@ describe('Licence Monitoring Stations - Setup - Licence Number Service', () => {
       const result = await SubmitLicenceNumberService(session.id, payload)
 
       expect(result).toEqual({
-        backLink: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`,
+        backLink: {
+          href: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`,
+          text: 'Back'
+        },
         error: {
           errorList: [
             {
@@ -193,8 +200,8 @@ describe('Licence Monitoring Stations - Setup - Licence Number Service', () => {
           }
         },
         licenceRef: null,
-        monitoringStationLabel: 'LABEL',
-        pageTitle: 'Enter the licence number this threshold applies to'
+        pageTitle: 'Enter the licence number this threshold applies to',
+        pageTitleCaption: session.label
       })
     })
   })
