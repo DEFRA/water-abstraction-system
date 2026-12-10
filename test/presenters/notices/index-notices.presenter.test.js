@@ -150,9 +150,7 @@ describe('Notices - Index Notices presenter', () => {
       it('returns the correct helper text', () => {
         const result = IndexNoticesPresenter(notices, auth)
 
-        expect(result.helperText).toEqual(
-          'Create a renewals invitation, returns invitation, reminder or paper return notice'
-        )
+        expect(result.helperText).toEqual('Create a renewals, returns, or paper return notice')
       })
     })
 
@@ -176,7 +174,7 @@ describe('Notices - Index Notices presenter', () => {
       it('returns the correct helper text', () => {
         const result = IndexNoticesPresenter(notices, auth)
 
-        expect(result.helperText).toEqual('Create a renewals invitation')
+        expect(result.helperText).toEqual('Create a renewals invitation, reminder or final notice')
       })
     })
 

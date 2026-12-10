@@ -32,7 +32,7 @@ export default function indexNoticesPresenter(notices, auth) {
 
 function _helperText(scope) {
   if (scope.includes('bulk_return_notifications') && scope.includes('renewal_notifications')) {
-    return 'Create a renewals invitation, returns invitation, reminder or paper return notice'
+    return 'Create a renewals, returns, or paper return notice'
   }
 
   if (scope.includes('bulk_return_notifications')) {
@@ -40,7 +40,7 @@ function _helperText(scope) {
   }
 
   if (scope.includes('renewal_notifications')) {
-    return 'Create a renewals invitation'
+    return 'Create a renewals invitation, reminder or final notice'
   }
 
   return null
