@@ -8,8 +8,8 @@ import LoggerStub from 'water-abstraction-engine/test/stubs/logger.stub.js'
 import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 
 // Things we need to stub
-import * as RemoveService from '../../src/services/licence-monitoring-stations/remove.service.js'
 import * as SubmitRemoveService from '../../src/services/licence-monitoring-stations/submit-remove.service.js'
+import * as ViewRemoveService from '../../src/services/licence-monitoring-stations/view-remove.service.js'
 
 // For running our service
 import { init } from '../../src/server.js'
@@ -48,7 +48,7 @@ describe('Licence Monitoring Station - Controller', () => {
     describe('GET', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
-          vi.spyOn(RemoveService, 'default').mockResolvedValue({
+          vi.spyOn(ViewRemoveService, 'default').mockResolvedValue({
             pageTitle: "You're about to remove the tag for this licence"
           })
         })

@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as FetchLicenceMonitoringStationDal from '../../../src/dal/licence-monitoring-stations/fetch-licence-monitoring-station.dal.js'
 
 // Thing under test
-import RemoveService from '../../../src/services/licence-monitoring-stations/remove.service.js'
+import ViewRemoveService from '../../../src/services/licence-monitoring-stations/view-remove.service.js'
 
-describe('Licence Monitoring Stations - Remove service', () => {
+describe('Licence Monitoring Stations - View Remove service', () => {
   const licenceId = '7603de03-8147-42a3-9579-3948cb781c91'
   const licenceMonitoringStationId = '294eb325-1694-40c4-bdb1-8bbe8ebee767'
   const monitoringStationId = '58a48c2a-f749-4831-af71-d86b74cb03b2'
@@ -41,7 +41,7 @@ describe('Licence Monitoring Stations - Remove service', () => {
 
   describe('when called', () => {
     it('returns the page data for the view', async () => {
-      const result = await RemoveService(licenceMonitoringStationId)
+      const result = await ViewRemoveService(licenceMonitoringStationId)
 
       expect(result).toEqual({
         backLink: `/system/monitoring-stations/${monitoringStationId}/licence/${licenceId}`,

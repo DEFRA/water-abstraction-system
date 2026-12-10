@@ -4,7 +4,7 @@
  * @module LicenceMonitoringStationRoutes
  */
 
-import { remove, submitRemove } from '../controllers/licence-monitoring-stations.controller.js'
+import { submitRemove, viewRemove } from '../controllers/licence-monitoring-stations.controller.js'
 
 export default [
   {
@@ -15,7 +15,7 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: remove
+      handler: viewRemove
     },
     path: '/licence-monitoring-stations/{licenceMonitoringStationId}/remove'
   },
