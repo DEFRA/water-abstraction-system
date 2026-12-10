@@ -96,8 +96,8 @@ export async function submitLicenceNumber(request, h) {
 
 export async function submitStopOrReduce(request, h) {
   const {
-    payload,
-    params: { sessionId }
+    params: { sessionId },
+    payload
   } = request
 
   const pageData = await SubmitStopOrReduceService(sessionId, payload)
@@ -133,9 +133,7 @@ export async function submitThresholdAndUnit(request, h) {
 }
 
 export async function viewAbstractionPeriod(request, h) {
-  const {
-    params: { sessionId }
-  } = request
+  const { sessionId } = request.params
 
   const pageData = await ViewAbstractionPeriodService(sessionId)
 
@@ -143,9 +141,7 @@ export async function viewAbstractionPeriod(request, h) {
 }
 
 export async function viewCheck(request, h) {
-  const {
-    params: { sessionId }
-  } = request
+  const { sessionId } = request.params
 
   const pageData = await ViewCheckService(sessionId)
 
@@ -153,9 +149,7 @@ export async function viewCheck(request, h) {
 }
 
 export async function viewFullCondition(request, h) {
-  const {
-    params: { sessionId }
-  } = request
+  const { sessionId } = request.params
 
   const pageData = await ViewFullConditionService(sessionId)
 
@@ -163,9 +157,7 @@ export async function viewFullCondition(request, h) {
 }
 
 export async function viewLicenceNumber(request, h) {
-  const {
-    params: { sessionId }
-  } = request
+  const { sessionId } = request.params
 
   const pageData = await ViewLicenceNumberService(sessionId)
 
