@@ -24,7 +24,7 @@ describe('Licence Monitoring Stations - Remove presenter', () => {
         licenceRef: '99/999',
         linkedCondition: 'Aggregate condition link between licences, NALD ID 98765',
         monitoringStationId,
-        pageTitle: 'You’re about to remove the tag for this licence',
+        pageTitle: "You're about to remove the tag for this licence",
         station: 'Test monitoring station',
         threshold: '175Ml/d',
         type: 'Reduce',

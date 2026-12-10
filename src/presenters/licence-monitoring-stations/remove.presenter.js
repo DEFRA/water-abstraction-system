@@ -30,7 +30,7 @@ export default function removePresenter(licenceMonitoringStation) {
     licenceRef: licence.licenceRef,
     linkedCondition: _linkedConditionDetails(licenceVersionPurposeCondition),
     monitoringStationId: monitoringStation.id,
-    pageTitle: 'You’re about to remove the tag for this licence',
+    pageTitle: "You're about to remove the tag for this licence",
     station: _monitoringStationName(monitoringStation),
     threshold: formatValueUnit(thresholdValue, thresholdUnit),
     type: formatRestrictionType(restrictionType),

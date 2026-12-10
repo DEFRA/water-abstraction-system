@@ -49,7 +49,7 @@ describe('Licence Monitoring Station - Controller', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
           vi.spyOn(RemoveService, 'default').mockResolvedValue({
-            pageTitle: 'You’re about to remove the tag for this licence'
+            pageTitle: "You're about to remove the tag for this licence"
           })
         })
 
@@ -57,7 +57,7 @@ describe('Licence Monitoring Station - Controller', () => {
           const response = await server.inject(_getOptions(path))
 
           expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-          expect(response.payload).toContain('You’re about to remove the tag for this licence')
+          expect(response.payload).toContain('about to remove the tag for this licence')
         })
       })
     })

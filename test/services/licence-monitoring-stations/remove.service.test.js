@@ -49,7 +49,7 @@ describe('Licence Monitoring Stations - Remove service', () => {
         licenceRef: '99/999/9999',
         linkedCondition: 'Not linked to a condition',
         monitoringStationId,
-        pageTitle: 'You’re about to remove the tag for this licence',
+        pageTitle: "You're about to remove the tag for this licence",
         station: 'The River at The Monitoring Station',
         threshold: '100m3/s',
         type: 'Reduce',
