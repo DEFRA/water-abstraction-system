@@ -4,7 +4,7 @@
  * @module LicenceMonitoringStationRoutes
  */
 
-import { remove, submitRemove } from '../controllers/licence-monitoring-station.controller.js'
+import { remove, submitRemove } from '../controllers/licence-monitoring-stations.controller.js'
 
 export default [
   {

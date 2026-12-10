@@ -18,7 +18,7 @@ import {
   submitStopOrReduce,
   submitThresholdAndUnit,
   thresholdAndUnit
-} from '../controllers/licence-monitoring-station-setup.controller.js'
+} from '../controllers/licence-monitoring-stations-setup.controller.js'
 
 export default [
   {
