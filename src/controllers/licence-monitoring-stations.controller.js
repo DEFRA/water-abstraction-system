@@ -7,12 +7,15 @@ import SubmitRemoveService from '../services/licence-monitoring-stations/submit-
 import ViewRemoveService from '../services/licence-monitoring-stations/view-remove.service.js'
 
 export async function submitRemove(request, h) {
-  const { licenceMonitoringStationId } = request.params
-  const { licenceRef, monitoringStationId } = request.payload
+  const {
+    payload,
+    params: { licenceMonitoringStationId },
+    yar
+  } = request
 
-  await SubmitRemoveService(licenceMonitoringStationId, licenceRef, request.yar)
+  await SubmitRemoveService(licenceMonitoringStationId, payload, yar)
 
-  return h.redirect(`/system/monitoring-stations/${monitoringStationId}`)
+  return h.redirect(`/system/monitoring-stations/${payload.monitoringStationId}`)
 }
 
 export async function viewRemove(request, h) {
