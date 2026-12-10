@@ -40,7 +40,7 @@ describe('Monitoring stations controller', () => {
     await server.stop()
   })
 
-  describe('/monitoring-station/{monitoringStationId}', () => {
+  describe('/monitoring-stations/{monitoringStationId}', () => {
     describe('GET', () => {
       beforeEach(async () => {
         options = {
@@ -94,7 +94,7 @@ describe('Monitoring stations controller', () => {
     })
   })
 
-  describe('/monitoring-station/{monitoringStationId}/licence/{licenceId}', () => {
+  describe('/monitoring-stations/{monitoringStationId}/licence/{licenceId}', () => {
     describe('GET', () => {
       beforeEach(async () => {
         options = {
