@@ -3,7 +3,6 @@
  * @module LicenceMonitoringStationSetupController
  */
 
-import CheckService from '../services/licence-monitoring-stations/setup/check.service.js'
 import FullConditionService from '../services/licence-monitoring-stations/setup/full-condition.service.js'
 import InitiateSessionService from '../services/licence-monitoring-stations/setup/initiate-session.service.js'
 import LicenceNumberService from '../services/licence-monitoring-stations/setup/licence-number.service.js'
@@ -16,16 +15,7 @@ import SubmitStopOrReduceService from '../services//licence-monitoring-stations/
 import SubmitThresholdAndUnitService from '../services/licence-monitoring-stations/setup/submit-threshold-and-unit.service.js'
 import ThresholdAndUnitService from '../services/licence-monitoring-stations/setup/threshold-and-unit.service.js'
 import ViewAbstractionPeriodService from '../services/licence-monitoring-stations/setup/view-abstraction-period.service.js'
-
-export async function check(request, h) {
-  const {
-    params: { sessionId }
-  } = request
-
-  const pageData = await CheckService(sessionId)
-
-  return h.view(`licence-monitoring-stations/setup/check.njk`, pageData)
-}
+import ViewCheckService from '../services/licence-monitoring-stations/setup/view-check.service.js'
 
 export async function fullCondition(request, h) {
   const {
@@ -186,4 +176,14 @@ export async function viewAbstractionPeriod(request, h) {
   const pageData = await ViewAbstractionPeriodService(sessionId)
 
   return h.view('licence-monitoring-stations/setup/abstraction-period.njk', pageData)
+}
+
+export async function viewCheck(request, h) {
+  const {
+    params: { sessionId }
+  } = request
+
+  const pageData = await ViewCheckService(sessionId)
+
+  return h.view(`licence-monitoring-stations/setup/check.njk`, pageData)
 }

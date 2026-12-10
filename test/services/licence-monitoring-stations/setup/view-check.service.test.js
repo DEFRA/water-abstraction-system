@@ -8,9 +8,9 @@ import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.j
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 // Thing under test
-import CheckService from '../../../../src/services/licence-monitoring-stations/setup/check.service.js'
+import ViewCheckService from '../../../../src/services/licence-monitoring-stations/setup/view-check.service.js'
 
-describe('Licence Monitoring Stations - Setup - Check Service', () => {
+describe('Licence Monitoring Stations - Setup - View Check Service', () => {
   let session
   let sessionData
 
@@ -41,7 +41,7 @@ describe('Licence Monitoring Stations - Setup - Check Service', () => {
 
   describe('when called', () => {
     it('returns the expected output', async () => {
-      const result = await CheckService(session.id)
+      const result = await ViewCheckService(session.id)
 
       expect(result).toEqual({
         abstractionPeriod: '1 February to 3 April',
@@ -63,7 +63,7 @@ describe('Licence Monitoring Stations - Setup - Check Service', () => {
     })
 
     it('sets the "checkPageVisited" flag to "true"', async () => {
-      await CheckService(session.id)
+      await ViewCheckService(session.id)
 
       expect(session.checkPageVisited).toBe(true)
       expect(session.$update).toHaveBeenCalled()

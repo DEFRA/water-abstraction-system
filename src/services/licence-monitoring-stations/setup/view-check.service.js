@@ -1,7 +1,7 @@
 /**
  * Orchestrates fetching and presenting the data for `/licence-monitoring-stations/setup/{sessionId}/check`
  *
- * @module CheckService
+ * @module ViewCheckService
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
@@ -15,7 +15,7 @@ import CheckPresenter from '../../../presenters/licence-monitoring-stations/setu
  *
  * @returns {Promise<object>} - The data formatted for the view template
  */
-export default async function checkService(sessionId) {
+export default async function viewCheckService(sessionId) {
   const session = await FetchSessionDal(sessionId)
 
   await _markCheckPageVisited(session)
