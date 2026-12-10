@@ -8,19 +8,19 @@ import LoggerStub from 'water-abstraction-engine/test/stubs/logger.stub.js'
 import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 
 // Things we need to stub
-import * as AbstractionPeriodService from '../../src/services/licence-monitoring-station/setup/abstraction-period.service.js'
-import * as CheckService from '../../src/services/licence-monitoring-station/setup/check.service.js'
-import * as FullConditionService from '../../src/services/licence-monitoring-station/setup/full-condition.service.js'
-import * as InitiateSessionService from '../../src/services/licence-monitoring-station/setup/initiate-session.service.js'
-import * as LicenceNumberService from '../../src/services/licence-monitoring-station/setup/licence-number.service.js'
-import * as StopOrReduceService from '../../src/services/licence-monitoring-station/setup/stop-or-reduce.service.js'
-import * as SubmitAbstractionPeriodService from '../../src/services/licence-monitoring-station/setup/submit-abstraction-period.service.js'
-import * as SubmitCheckService from '../../src/services/licence-monitoring-station/setup/submit-check.service.js'
-import * as SubmitFullConditionService from '../../src/services/licence-monitoring-station/setup/submit-full-condition.service.js'
-import * as SubmitLicenceNumberService from '../../src/services/licence-monitoring-station/setup/submit-licence-number.service.js'
-import * as SubmitStopOrReduceService from '../../src/services/licence-monitoring-station/setup/submit-stop-or-reduce.service.js'
-import * as SubmitThresholdAndUnitService from '../../src/services/licence-monitoring-station/setup/submit-threshold-and-unit.service.js'
-import * as ThresholdAndUnitService from '../../src/services/licence-monitoring-station/setup/threshold-and-unit.service.js'
+import * as AbstractionPeriodService from '../../src/services/licence-monitoring-stations/setup/abstraction-period.service.js'
+import * as CheckService from '../../src/services/licence-monitoring-stations/setup/check.service.js'
+import * as FullConditionService from '../../src/services/licence-monitoring-stations/setup/full-condition.service.js'
+import * as InitiateSessionService from '../../src/services/licence-monitoring-stations/setup/initiate-session.service.js'
+import * as LicenceNumberService from '../../src/services/licence-monitoring-stations/setup/licence-number.service.js'
+import * as StopOrReduceService from '../../src/services/licence-monitoring-stations/setup/stop-or-reduce.service.js'
+import * as SubmitAbstractionPeriodService from '../../src/services/licence-monitoring-stations/setup/submit-abstraction-period.service.js'
+import * as SubmitCheckService from '../../src/services/licence-monitoring-stations/setup/submit-check.service.js'
+import * as SubmitFullConditionService from '../../src/services/licence-monitoring-stations/setup/submit-full-condition.service.js'
+import * as SubmitLicenceNumberService from '../../src/services/licence-monitoring-stations/setup/submit-licence-number.service.js'
+import * as SubmitStopOrReduceService from '../../src/services/licence-monitoring-stations/setup/submit-stop-or-reduce.service.js'
+import * as SubmitThresholdAndUnitService from '../../src/services/licence-monitoring-stations/setup/submit-threshold-and-unit.service.js'
+import * as ThresholdAndUnitService from '../../src/services/licence-monitoring-stations/setup/threshold-and-unit.service.js'
 
 // For running our service
 import { init } from '../../src/server.js'
@@ -54,13 +54,13 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     await server.stop()
   })
 
-  describe('licence-monitoring-station/setup', () => {
+  describe('licence-monitoring-stations/setup', () => {
     describe('POST', () => {
       describe('when a request is valid', () => {
         beforeEach(() => {
           vi.spyOn(InitiateSessionService, 'default').mockResolvedValue('b0ebf12a-c238-4c48-9526-64513a8df935')
           options = postRequestOptions(
-            `/licence-monitoring-station/setup`,
+            `/licence-monitoring-stations/setup`,
             {
               payload: { monitoringStationId: '3c59382a-df8a-4c1b-827d-f4a2d0d8b4f4' }
             },
@@ -73,21 +73,21 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
 
           expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
           expect(response.headers.location).toEqual(
-            `/system/licence-monitoring-station/setup/${sessionId}/threshold-and-unit`
+            `/system/licence-monitoring-stations/setup/${sessionId}/threshold-and-unit`
           )
         })
       })
     })
   })
 
-  describe('licence-monitoring-station/setup/{sessionId}/abstraction-period', () => {
+  describe('licence-monitoring-stations/setup/{sessionId}/abstraction-period', () => {
     const path = 'abstraction-period'
 
     describe('GET', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
           vi.spyOn(AbstractionPeriodService, 'default').mockResolvedValue({
-            backLink: `/system/licence-monitoring-station/setup/${sessionId}/licence-number`,
+            backLink: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`,
             monitoringStationLabel: 'Station Label',
             pageTitle: 'Enter an abstraction period for licence 01/234'
           })
@@ -112,7 +112,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
           const response = await server.inject(_postOptions(path, {}))
 
           expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-          expect(response.headers.location).toEqual(`/system/licence-monitoring-station/setup/${sessionId}/check`)
+          expect(response.headers.location).toEqual(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
         })
       })
 
@@ -124,7 +124,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
             abstractionPeriodStartDay: 'INVALID',
             abstractionPeriodStartMonth: 'INVALID',
             backLink: {
-              href: `/system/licence-monitoring-station/setup/${sessionId}/licence-number`,
+              href: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`,
               text: 'Back'
             },
             error: {
@@ -162,7 +162,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     })
   })
 
-  describe('licence-monitoring-station/setup/{sessionId}/check', () => {
+  describe('licence-monitoring-stations/setup/{sessionId}/check', () => {
     const path = 'check'
 
     describe('GET', () => {
@@ -200,14 +200,14 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     })
   })
 
-  describe('licence-monitoring-station/setup/{sessionId}/full-condition', () => {
+  describe('licence-monitoring-stations/setup/{sessionId}/full-condition', () => {
     const path = 'full-condition'
 
     describe('GET', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
           vi.spyOn(FullConditionService, 'default').mockResolvedValue({
-            backLink: `/system/licence-monitoring-station/setup/${sessionId}/licence-number`,
+            backLink: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`,
             monitoringStationLabel: 'Station Label',
             pageTitle: 'Select the full condition for licence 01/234'
           })
@@ -234,7 +234,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
 
             expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
             expect(response.headers.location).toEqual(
-              `/system/licence-monitoring-station/setup/${sessionId}/abstraction-period`
+              `/system/licence-monitoring-stations/setup/${sessionId}/abstraction-period`
             )
           })
         })
@@ -248,14 +248,14 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
             const response = await server.inject(_postOptions(path, {}))
 
             expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-            expect(response.headers.location).toEqual(`/system/licence-monitoring-station/setup/${sessionId}/check`)
+            expect(response.headers.location).toEqual(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
           })
         })
 
         describe('and the validation fails', () => {
           beforeEach(() => {
             vi.spyOn(FullConditionService, 'default').mockResolvedValue({
-              backLink: `/system/licence-monitoring-station/setup/${sessionId}/licence-number`,
+              backLink: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`,
               error: { text: 'Select a condition' },
               monitoringStationLabel: 'Station Label',
               pageTitle: 'Select the full condition for licence 01/234'
@@ -274,14 +274,14 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     })
   })
 
-  describe('licence-monitoring-station/setup/{sessionId}/licence-number', () => {
+  describe('licence-monitoring-stations/setup/{sessionId}/licence-number', () => {
     const path = 'licence-number'
 
     describe('GET', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
           vi.spyOn(LicenceNumberService, 'default').mockResolvedValue({
-            backLink: `/system/licence-monitoring-station/setup/${sessionId}/stop-or-reduce`,
+            backLink: `/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`,
             monitoringStationLabel: 'Station Label',
             pageTitle: 'Enter the licence number this threshold applies to'
           })
@@ -308,7 +308,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
 
             expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
             expect(response.headers.location).toEqual(
-              `/system/licence-monitoring-station/setup/${sessionId}/full-condition`
+              `/system/licence-monitoring-stations/setup/${sessionId}/full-condition`
             )
           })
         })
@@ -322,14 +322,14 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
             const response = await server.inject(_postOptions(path, {}))
 
             expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-            expect(response.headers.location).toEqual(`/system/licence-monitoring-station/setup/${sessionId}/check`)
+            expect(response.headers.location).toEqual(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
           })
         })
 
         describe('and the validation fails', () => {
           beforeEach(() => {
             vi.spyOn(SubmitLicenceNumberService, 'default').mockResolvedValue({
-              backLink: `/system/licence-monitoring-station/setup/${sessionId}/stop-or-reduce`,
+              backLink: `/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`,
               error: { text: 'Enter a valid licence number' },
               monitoringStationLabel: 'Station Label',
               pageTitle: 'Enter the licence number this threshold applies to'
@@ -348,14 +348,14 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     })
   })
 
-  describe('licence-monitoring-station/setup/{sessionId}/stop-or-reduce', () => {
+  describe('licence-monitoring-stations/setup/{sessionId}/stop-or-reduce', () => {
     const path = 'stop-or-reduce'
 
     describe('GET', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
           vi.spyOn(StopOrReduceService, 'default').mockResolvedValue({
-            backLink: `/system/licence-monitoring-station/setup/${sessionId}/threshold-and-unit`,
+            backLink: `/system/licence-monitoring-stations/setup/${sessionId}/threshold-and-unit`,
             monitoringStationLabel: 'Station Label',
             pageTitle: 'Does the licence holder need to stop or reduce at this threshold?',
             reduceAtThreshold: null,
@@ -385,7 +385,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
 
             expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
             expect(response.headers.location).toEqual(
-              `/system/licence-monitoring-station/setup/${sessionId}/licence-number`
+              `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`
             )
           })
         })
@@ -399,7 +399,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
             const response = await server.inject(_postOptions(path, {}))
 
             expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-            expect(response.headers.location).toEqual(`/system/licence-monitoring-station/setup/${sessionId}/check`)
+            expect(response.headers.location).toEqual(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
           })
         })
 
@@ -431,7 +431,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     })
   })
 
-  describe('licence-monitoring-station/setup/{sessionId}/threshold-and-unit', () => {
+  describe('licence-monitoring-stations/setup/{sessionId}/threshold-and-unit', () => {
     const path = 'threshold-and-unit'
 
     describe('GET', () => {
@@ -465,7 +465,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
 
             expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
             expect(response.headers.location).toEqual(
-              `/system/licence-monitoring-station/setup/${sessionId}/stop-or-reduce`
+              `/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`
             )
           })
         })
@@ -479,7 +479,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
             const response = await server.inject(_postOptions(path, {}))
 
             expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-            expect(response.headers.location).toEqual(`/system/licence-monitoring-station/setup/${sessionId}/check`)
+            expect(response.headers.location).toEqual(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
           })
         })
 
@@ -510,7 +510,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
 })
 
 function _getOptions(path) {
-  const url = `/licence-monitoring-station/setup/${sessionId}/${path}`
+  const url = `/licence-monitoring-stations/setup/${sessionId}/${path}`
 
   return {
     auth: {
@@ -524,7 +524,7 @@ function _getOptions(path) {
 
 function _postOptions(path, payload) {
   return postRequestOptions(
-    `/licence-monitoring-station/setup/${sessionId}/${path}`,
+    `/licence-monitoring-stations/setup/${sessionId}/${path}`,
     payload,
     'manage_gauging_station_licence_links'
   )

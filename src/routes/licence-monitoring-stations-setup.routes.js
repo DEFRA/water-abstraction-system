@@ -1,5 +1,5 @@
 /**
- * Routes for the /licence-monitoring-station/setup endpoints
+ * Routes for the /licence-monitoring-stations/setup endpoints
  *
  * @module LicenceMonitoringStationSetupRoutes
  */
@@ -31,7 +31,7 @@ export default [
       },
       handler: submitSetup
     },
-    path: '/licence-monitoring-station/setup'
+    path: '/licence-monitoring-stations/setup'
   },
   {
     method: 'GET',
@@ -43,7 +43,7 @@ export default [
       },
       handler: thresholdAndUnit
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/threshold-and-unit'
+    path: '/licence-monitoring-stations/setup/{sessionId}/threshold-and-unit'
   },
   {
     method: 'POST',
@@ -55,7 +55,7 @@ export default [
       },
       handler: submitThresholdAndUnit
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/threshold-and-unit'
+    path: '/licence-monitoring-stations/setup/{sessionId}/threshold-and-unit'
   },
   {
     method: 'GET',
@@ -67,7 +67,7 @@ export default [
       },
       handler: stopOrReduce
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/stop-or-reduce'
+    path: '/licence-monitoring-stations/setup/{sessionId}/stop-or-reduce'
   },
   {
     method: 'POST',
@@ -79,7 +79,7 @@ export default [
       },
       handler: submitStopOrReduce
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/stop-or-reduce'
+    path: '/licence-monitoring-stations/setup/{sessionId}/stop-or-reduce'
   },
   {
     method: 'GET',
@@ -91,7 +91,7 @@ export default [
       },
       handler: licenceNumber
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/licence-number'
+    path: '/licence-monitoring-stations/setup/{sessionId}/licence-number'
   },
   {
     method: 'POST',
@@ -103,7 +103,7 @@ export default [
       },
       handler: submitLicenceNumber
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/licence-number'
+    path: '/licence-monitoring-stations/setup/{sessionId}/licence-number'
   },
   {
     method: 'GET',
@@ -115,7 +115,7 @@ export default [
       },
       handler: fullCondition
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/full-condition'
+    path: '/licence-monitoring-stations/setup/{sessionId}/full-condition'
   },
   {
     method: 'POST',
@@ -127,7 +127,7 @@ export default [
       },
       handler: submitFullCondition
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/full-condition'
+    path: '/licence-monitoring-stations/setup/{sessionId}/full-condition'
   },
   {
     method: 'GET',
@@ -139,7 +139,7 @@ export default [
       },
       handler: abstractionPeriod
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/abstraction-period'
+    path: '/licence-monitoring-stations/setup/{sessionId}/abstraction-period'
   },
   {
     method: 'POST',
@@ -151,7 +151,7 @@ export default [
       },
       handler: submitAbstractionPeriod
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/abstraction-period'
+    path: '/licence-monitoring-stations/setup/{sessionId}/abstraction-period'
   },
   {
     method: 'GET',
@@ -163,7 +163,7 @@ export default [
       },
       handler: check
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/check'
+    path: '/licence-monitoring-stations/setup/{sessionId}/check'
   },
   {
     method: 'POST',
@@ -175,6 +175,6 @@ export default [
       },
       handler: submitCheck
     },
-    path: '/licence-monitoring-station/setup/{sessionId}/check'
+    path: '/licence-monitoring-stations/setup/{sessionId}/check'
   }
 ]

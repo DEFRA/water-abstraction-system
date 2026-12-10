@@ -13,7 +13,7 @@ import GlobalNotifierStub from 'water-abstraction-engine/test/stubs/global-notif
 import NotificationModel from 'water-abstraction-engine/models/notification.model.js'
 import * as ViewMessageDataRequest from 'water-abstraction-engine/requests/notify/view-message-data.request.js'
 
-import * as RecordAlertSentDal from '../../../src/dal/licence-monitoring-station/record-alert-sent.dal.js'
+import * as RecordAlertSentDal from '../../../src/dal/licence-monitoring-stations/record-alert-sent.dal.js'
 import * as RecordInviteSentDal from '../../../src/dal/return-logs/record-invite-sent.dal.js'
 import * as RecordNotifyErrorDal from '../../../src/dal/notifications/record-notify-error.dal.js'
 import * as UpdateStatusDal from '../../../src/dal/notifications/update-status.dal.js'

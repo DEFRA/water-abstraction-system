@@ -90,7 +90,7 @@ describe('Monitoring Stations - Base presenter', () => {
     describe('when a licence monitoring station has an action', () => {
       beforeEach(() => {
         licenceMonitoringStations[0].action = {
-          link: `/system/licence-monitoring-station/${licenceMonitoringStations[0].id}`,
+          link: `/system/licence-monitoring-stations/${licenceMonitoringStations[0].id}`,
           text: 'View'
         }
       })

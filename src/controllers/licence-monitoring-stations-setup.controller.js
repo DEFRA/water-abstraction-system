@@ -1,21 +1,21 @@
 /**
- * Controller for /licence-monitoring-station/setup endpoints
+ * Controller for /licence-monitoring-stations/setup endpoints
  * @module LicenceMonitoringStationSetupController
  */
 
-import AbstractionPeriodService from '../services/licence-monitoring-station/setup/abstraction-period.service.js'
-import CheckService from '../services/licence-monitoring-station/setup/check.service.js'
-import FullConditionService from '../services/licence-monitoring-station/setup/full-condition.service.js'
-import InitiateSessionService from '../services/licence-monitoring-station/setup/initiate-session.service.js'
-import LicenceNumberService from '../services/licence-monitoring-station/setup/licence-number.service.js'
-import StopOrReduceService from '../services/licence-monitoring-station/setup/stop-or-reduce.service.js'
-import SubmitAbstractionPeriodService from '../services/licence-monitoring-station/setup/submit-abstraction-period.service.js'
-import SubmitCheckService from '../services/licence-monitoring-station/setup/submit-check.service.js'
-import SubmitFullConditionService from '../services/licence-monitoring-station/setup/submit-full-condition.service.js'
-import SubmitLicenceNumberService from '../services/licence-monitoring-station/setup/submit-licence-number.service.js'
-import SubmitStopOrReduceService from '../services//licence-monitoring-station/setup/submit-stop-or-reduce.service.js'
-import SubmitThresholdAndUnitService from '../services/licence-monitoring-station/setup/submit-threshold-and-unit.service.js'
-import ThresholdAndUnitService from '../services/licence-monitoring-station/setup/threshold-and-unit.service.js'
+import AbstractionPeriodService from '../services/licence-monitoring-stations/setup/abstraction-period.service.js'
+import CheckService from '../services/licence-monitoring-stations/setup/check.service.js'
+import FullConditionService from '../services/licence-monitoring-stations/setup/full-condition.service.js'
+import InitiateSessionService from '../services/licence-monitoring-stations/setup/initiate-session.service.js'
+import LicenceNumberService from '../services/licence-monitoring-stations/setup/licence-number.service.js'
+import StopOrReduceService from '../services/licence-monitoring-stations/setup/stop-or-reduce.service.js'
+import SubmitAbstractionPeriodService from '../services/licence-monitoring-stations/setup/submit-abstraction-period.service.js'
+import SubmitCheckService from '../services/licence-monitoring-stations/setup/submit-check.service.js'
+import SubmitFullConditionService from '../services/licence-monitoring-stations/setup/submit-full-condition.service.js'
+import SubmitLicenceNumberService from '../services/licence-monitoring-stations/setup/submit-licence-number.service.js'
+import SubmitStopOrReduceService from '../services//licence-monitoring-stations/setup/submit-stop-or-reduce.service.js'
+import SubmitThresholdAndUnitService from '../services/licence-monitoring-stations/setup/submit-threshold-and-unit.service.js'
+import ThresholdAndUnitService from '../services/licence-monitoring-stations/setup/threshold-and-unit.service.js'
 
 export async function abstractionPeriod(request, h) {
   const {
@@ -24,7 +24,7 @@ export async function abstractionPeriod(request, h) {
 
   const pageData = await AbstractionPeriodService(sessionId)
 
-  return h.view('licence-monitoring-station/setup/abstraction-period.njk', pageData)
+  return h.view('licence-monitoring-stations/setup/abstraction-period.njk', pageData)
 }
 
 export async function check(request, h) {
@@ -34,7 +34,7 @@ export async function check(request, h) {
 
   const pageData = await CheckService(sessionId)
 
-  return h.view(`licence-monitoring-station/setup/check.njk`, pageData)
+  return h.view(`licence-monitoring-stations/setup/check.njk`, pageData)
 }
 
 export async function fullCondition(request, h) {
@@ -44,7 +44,7 @@ export async function fullCondition(request, h) {
 
   const pageData = await FullConditionService(sessionId)
 
-  return h.view(`licence-monitoring-station/setup/full-condition.njk`, pageData)
+  return h.view(`licence-monitoring-stations/setup/full-condition.njk`, pageData)
 }
 
 export async function licenceNumber(request, h) {
@@ -54,7 +54,7 @@ export async function licenceNumber(request, h) {
 
   const pageData = await LicenceNumberService(sessionId)
 
-  return h.view(`licence-monitoring-station/setup/licence-number.njk`, pageData)
+  return h.view(`licence-monitoring-stations/setup/licence-number.njk`, pageData)
 }
 
 export async function submitAbstractionPeriod(request, h) {
@@ -66,11 +66,11 @@ export async function submitAbstractionPeriod(request, h) {
   const pageData = await SubmitAbstractionPeriodService(sessionId, payload)
 
   if (pageData.error) {
-    return h.view(`licence-monitoring-station/setup/abstraction-period.njk`, pageData)
+    return h.view(`licence-monitoring-stations/setup/abstraction-period.njk`, pageData)
   }
 
   // This is the last step in the journey so we will always move on to the check page
-  return h.redirect(`/system/licence-monitoring-station/setup/${sessionId}/check`)
+  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
 }
 
 export async function submitCheck(request, h) {
@@ -95,16 +95,16 @@ export async function submitFullCondition(request, h) {
   const pageData = await SubmitFullConditionService(sessionId, payload)
 
   if (pageData.error) {
-    return h.view(`licence-monitoring-station/setup/full-condition.njk`, pageData)
+    return h.view(`licence-monitoring-stations/setup/full-condition.njk`, pageData)
   }
 
   // If the user selected a non-condition option then they must enter the abstraction period
   if (pageData.abstractionPeriod) {
-    return h.redirect(`/system/licence-monitoring-station/setup/${sessionId}/abstraction-period`)
+    return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/abstraction-period`)
   }
 
   // Otherwise, they've reached the end of the journey so we send them to the check page
-  return h.redirect(`/system/licence-monitoring-station/setup/${sessionId}/check`)
+  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
 }
 
 export async function submitLicenceNumber(request, h) {
@@ -116,14 +116,14 @@ export async function submitLicenceNumber(request, h) {
   const pageData = await SubmitLicenceNumberService(sessionId, payload)
 
   if (pageData.error) {
-    return h.view(`licence-monitoring-station/setup/licence-number.njk`, pageData)
+    return h.view(`licence-monitoring-stations/setup/licence-number.njk`, pageData)
   }
 
   if (pageData.checkPageVisited) {
-    return h.redirect(`/system/licence-monitoring-station/setup/${sessionId}/check`)
+    return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
   }
 
-  return h.redirect(`/system/licence-monitoring-station/setup/${sessionId}/full-condition`)
+  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/full-condition`)
 }
 
 export async function submitSetup(request, h) {
@@ -131,7 +131,7 @@ export async function submitSetup(request, h) {
 
   const sessionId = await InitiateSessionService(monitoringStationId)
 
-  return h.redirect(`/system/licence-monitoring-station/setup/${sessionId}/threshold-and-unit`)
+  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/threshold-and-unit`)
 }
 
 export async function stopOrReduce(request, h) {
@@ -139,7 +139,7 @@ export async function stopOrReduce(request, h) {
 
   const pageData = await StopOrReduceService(sessionId)
 
-  return h.view(`licence-monitoring-station/setup/stop-or-reduce.njk`, pageData)
+  return h.view(`licence-monitoring-stations/setup/stop-or-reduce.njk`, pageData)
 }
 
 export async function submitStopOrReduce(request, h) {
@@ -151,14 +151,14 @@ export async function submitStopOrReduce(request, h) {
   const pageData = await SubmitStopOrReduceService(sessionId, payload)
 
   if (pageData.error) {
-    return h.view(`licence-monitoring-station/setup/stop-or-reduce.njk`, pageData)
+    return h.view(`licence-monitoring-stations/setup/stop-or-reduce.njk`, pageData)
   }
 
   if (pageData.checkPageVisited) {
-    return h.redirect(`/system/licence-monitoring-station/setup/${sessionId}/check`)
+    return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
   }
 
-  return h.redirect(`/system/licence-monitoring-station/setup/${sessionId}/licence-number`)
+  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/licence-number`)
 }
 
 export async function submitThresholdAndUnit(request, h) {
@@ -170,14 +170,14 @@ export async function submitThresholdAndUnit(request, h) {
   const pageData = await SubmitThresholdAndUnitService(sessionId, payload)
 
   if (pageData.error) {
-    return h.view('licence-monitoring-station/setup/threshold-and-unit.njk', pageData)
+    return h.view('licence-monitoring-stations/setup/threshold-and-unit.njk', pageData)
   }
 
   if (pageData.checkPageVisited) {
-    return h.redirect(`/system/licence-monitoring-station/setup/${sessionId}/check`)
+    return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
   }
 
-  return h.redirect(`/system/licence-monitoring-station/setup/${sessionId}/stop-or-reduce`)
+  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`)
 }
 
 export async function thresholdAndUnit(request, h) {
@@ -185,5 +185,5 @@ export async function thresholdAndUnit(request, h) {
 
   const pageData = await ThresholdAndUnitService(sessionId)
 
-  return h.view('licence-monitoring-station/setup/threshold-and-unit.njk', pageData)
+  return h.view('licence-monitoring-stations/setup/threshold-and-unit.njk', pageData)
 }

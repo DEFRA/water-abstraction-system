@@ -64,7 +64,7 @@ export function determineRestrictionHeading(licenceMonitoringStations) {
  *
  * ```javascript
  * action = {
- *   link: `/system/licence-monitoring-station/${licenceMonitoringStation.id}`,
+ *   link: `/system/licence-monitoring-stations/${licenceMonitoringStation.id}`,
  *   text: 'View'
  * }
  * ```

@@ -6,7 +6,7 @@
 import NotificationModel from 'water-abstraction-engine/models/notification.model.js'
 import { NOTIFICATIONS_STATUS } from 'water-abstraction-engine/lib/notifications.lib.js'
 
-import RecordAlertSentDal from '../../dal/licence-monitoring-station/record-alert-sent.dal.js'
+import RecordAlertSentDal from '../../dal/licence-monitoring-stations/record-alert-sent.dal.js'
 import RecordInviteSentDal from '../../dal/return-logs/record-invite-sent.dal.js'
 import RecordNotifyErrorDal from '../../dal/notifications/record-notify-error.dal.js'
 import SendStatusRequestService from './send-status-request.service.js'

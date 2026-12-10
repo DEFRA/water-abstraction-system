@@ -17,7 +17,7 @@ export default [
       },
       handler: remove
     },
-    path: '/licence-monitoring-station/{licenceMonitoringStationId}/remove'
+    path: '/licence-monitoring-stations/{licenceMonitoringStationId}/remove'
   },
   {
     method: 'POST',
@@ -29,6 +29,6 @@ export default [
       },
       handler: submitRemove
     },
-    path: '/licence-monitoring-station/{licenceMonitoringStationId}/remove'
+    path: '/licence-monitoring-stations/{licenceMonitoringStationId}/remove'
   }
 ]

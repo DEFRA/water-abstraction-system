@@ -8,8 +8,8 @@ import LoggerStub from 'water-abstraction-engine/test/stubs/logger.stub.js'
 import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 
 // Things we need to stub
-import * as RemoveService from '../../src/services/licence-monitoring-station/remove.service.js'
-import * as SubmitRemoveService from '../../src/services/licence-monitoring-station/submit-remove.service.js'
+import * as RemoveService from '../../src/services/licence-monitoring-stations/remove.service.js'
+import * as SubmitRemoveService from '../../src/services/licence-monitoring-stations/submit-remove.service.js'
 
 // For running our service
 import { init } from '../../src/server.js'
@@ -42,7 +42,7 @@ describe('Licence Monitoring Station - Controller', () => {
     await server.stop()
   })
 
-  describe('licence-monitoring-station/{licenceMonitoringStationId}/remove', () => {
+  describe('licence-monitoring-stations/{licenceMonitoringStationId}/remove', () => {
     const path = 'remove'
 
     describe('GET', () => {
@@ -82,7 +82,7 @@ describe('Licence Monitoring Station - Controller', () => {
 })
 
 function _getOptions(path) {
-  const url = `/licence-monitoring-station/${licenceMonitoringStationId}/${path}`
+  const url = `/licence-monitoring-stations/${licenceMonitoringStationId}/${path}`
 
   return {
     auth: {
@@ -96,7 +96,7 @@ function _getOptions(path) {
 
 function _postOptions(path, payload) {
   return postRequestOptions(
-    `/licence-monitoring-station/${licenceMonitoringStationId}/${path}`,
+    `/licence-monitoring-stations/${licenceMonitoringStationId}/${path}`,
     payload,
     'manage_gauging_station_licence_links'
   )

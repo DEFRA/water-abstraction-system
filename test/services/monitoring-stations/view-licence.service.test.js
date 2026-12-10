@@ -104,7 +104,7 @@ describe('Monitoring Stations - View Licence service', () => {
             actions: {
               items: [
                 {
-                  href: `/system/licence-monitoring-station/${licenceMonitoringStations[0].id}/remove`,
+                  href: `/system/licence-monitoring-stations/${licenceMonitoringStations[0].id}/remove`,
                   text: 'Remove tag',
                   visuallyHiddenText: 'Remove Reduce tag Created on 7 August 2025 by environment.officer@wrls.gov.uk'
                 }
@@ -124,7 +124,7 @@ describe('Monitoring Stations - View Licence service', () => {
             actions: {
               items: [
                 {
-                  href: `/system/licence-monitoring-station/${licenceMonitoringStations[1].id}/remove`,
+                  href: `/system/licence-monitoring-stations/${licenceMonitoringStations[1].id}/remove`,
                   text: 'Remove tag',
                   visuallyHiddenText: 'Remove Stop tag Created on 6 August 2025 by environment.officer@wrls.gov.uk'
                 }

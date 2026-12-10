@@ -108,7 +108,7 @@ export default {
             'test/services/bills/**/*.test.js',
             'test/services/idm/**/*.test.js',
             'test/services/jobs/**/*.test.js',
-            'test/services/licence-monitoring-station/**/*.test.js',
+            'test/services/licence-monitoring-stations/**/*.test.js',
             'test/services/licences/**/*.test.js',
             'test/services/notices/**/*.test.js',
             'test/services/notifications/**/*.test.js',
