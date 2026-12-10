@@ -10,9 +10,9 @@ import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal
 import * as FetchFullConditionDal from '../../../../src/dal/licence-monitoring-stations/setup/fetch-full-condition.dal.js'
 
 // Thing under test
-import FullConditionService from '../../../../src/services/licence-monitoring-stations/setup/full-condition.service.js'
+import ViewFullConditionService from '../../../../src/services/licence-monitoring-stations/setup/view-full-condition.service.js'
 
-describe('Licence Monitoring Stations - Setup - Full Condition Service', () => {
+describe('Licence Monitoring Stations - Setup - View Full Condition Service', () => {
   let condition
   let session
   let sessionData
@@ -46,7 +46,7 @@ describe('Licence Monitoring Stations - Setup - Full Condition Service', () => {
 
   describe('when called', () => {
     it('returns the expected output', async () => {
-      const result = await FullConditionService(session.id)
+      const result = await ViewFullConditionService(session.id)
 
       expect(result).toEqual({
         backLink: `/system/licence-monitoring-stations/setup/${session.id}/licence-number`,

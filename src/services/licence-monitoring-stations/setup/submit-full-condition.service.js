@@ -7,8 +7,8 @@
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 import FetchFullConditionDal from '../../../dal/licence-monitoring-stations/setup/fetch-full-condition.dal.js'
-import FullConditionService from './full-condition.service.js'
 import FullConditionValidator from '../../../validators/licence-monitoring-stations/setup/full-condition.validator.js'
+import ViewFullConditionService from './view-full-condition.service.js'
 
 /**
  * Orchestrates validating the data for `/licence-monitoring-stations/setup/{sessionId}/full-condition`
@@ -44,7 +44,7 @@ export default async function submitFullConditionService(sessionId, payload) {
     }
   }
 
-  const pageData = await FullConditionService(sessionId)
+  const pageData = await ViewFullConditionService(sessionId)
 
   return {
     error: validationResult,

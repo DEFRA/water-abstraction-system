@@ -10,7 +10,7 @@ import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.j
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 import * as FetchFullConditionDal from '../../../../src/dal/licence-monitoring-stations/setup/fetch-full-condition.dal.js'
-import * as FullConditionService from '../../../../src/services/licence-monitoring-stations/setup/full-condition.service.js'
+import * as ViewFullConditionService from '../../../../src/services/licence-monitoring-stations/setup/view-full-condition.service.js'
 
 // Thing under test
 import SubmitFullConditionService from '../../../../src/services/licence-monitoring-stations/setup/submit-full-condition.service.js'
@@ -53,7 +53,7 @@ describe('Licence Monitoring Stations - Setup - Submit Full Condition Service', 
         displayTitle: 'LICENCE_VERSION_CONDITION_TYPE_DISPLAY_TITLE'
       }
     ])
-    vi.spyOn(FullConditionService, 'default').mockResolvedValue(pageData)
+    vi.spyOn(ViewFullConditionService, 'default').mockResolvedValue(pageData)
   })
 
   afterEach(() => {

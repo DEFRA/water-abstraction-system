@@ -8,7 +8,6 @@ import LoggerStub from 'water-abstraction-engine/test/stubs/logger.stub.js'
 import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 
 // Things we need to stub
-import * as FullConditionService from '../../src/services/licence-monitoring-stations/setup/full-condition.service.js'
 import * as InitiateSessionService from '../../src/services/licence-monitoring-stations/setup/initiate-session.service.js'
 import * as LicenceNumberService from '../../src/services/licence-monitoring-stations/setup/licence-number.service.js'
 import * as StopOrReduceService from '../../src/services/licence-monitoring-stations/setup/stop-or-reduce.service.js'
@@ -21,6 +20,7 @@ import * as SubmitThresholdAndUnitService from '../../src/services/licence-monit
 import * as ThresholdAndUnitService from '../../src/services/licence-monitoring-stations/setup/threshold-and-unit.service.js'
 import * as ViewAbstractionPeriodService from '../../src/services/licence-monitoring-stations/setup/view-abstraction-period.service.js'
 import * as ViewCheckService from '../../src/services/licence-monitoring-stations/setup/view-check.service.js'
+import * as ViewFullConditionService from '../../src/services/licence-monitoring-stations/setup/view-full-condition.service.js'
 
 // For running our service
 import { init } from '../../src/server.js'
@@ -206,7 +206,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     describe('GET', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
-          vi.spyOn(FullConditionService, 'default').mockResolvedValue({
+          vi.spyOn(ViewFullConditionService, 'default').mockResolvedValue({
             backLink: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`,
             monitoringStationLabel: 'Station Label',
             pageTitle: 'Select the full condition for licence 01/234'
@@ -254,7 +254,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
 
         describe('and the validation fails', () => {
           beforeEach(() => {
-            vi.spyOn(FullConditionService, 'default').mockResolvedValue({
+            vi.spyOn(ViewFullConditionService, 'default').mockResolvedValue({
               backLink: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`,
               error: { text: 'Select a condition' },
               monitoringStationLabel: 'Station Label',

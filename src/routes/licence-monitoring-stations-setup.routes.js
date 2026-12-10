@@ -5,7 +5,6 @@
  */
 
 import {
-  fullCondition,
   licenceNumber,
   stopOrReduce,
   submitAbstractionPeriod,
@@ -17,7 +16,8 @@ import {
   submitThresholdAndUnit,
   thresholdAndUnit,
   viewAbstractionPeriod,
-  viewCheck
+  viewCheck,
+  viewFullCondition
 } from '../controllers/licence-monitoring-stations-setup.controller.js'
 
 export default [
@@ -113,7 +113,7 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: fullCondition
+      handler: viewFullCondition
     },
     path: '/licence-monitoring-stations/setup/{sessionId}/full-condition'
   },

@@ -1,7 +1,7 @@
 /**
  * Orchestrates fetching and presenting the data for `/licence-monitoring-stations/setup/{sessionId}/full-condition`
  *
- * @module FullConditionService
+ * @module ViewFullConditionService
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
@@ -16,7 +16,7 @@ import FullConditionPresenter from '../../../presenters/licence-monitoring-stati
  *
  * @returns {Promise<object>} The data formatted for the view template
  */
-export default async function fullConditionService(sessionId) {
+export default async function ViewFullConditionService(sessionId) {
   const session = await FetchSessionDal(sessionId)
 
   const conditions = await FetchFullConditionDal(session.licenceId)
