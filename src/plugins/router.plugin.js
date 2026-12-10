@@ -22,8 +22,8 @@ import DataRoutes from '../routes/data.routes.js'
 import HealthRoutes from '../routes/health.routes.js'
 import JobRoutes from '../routes/jobs.routes.js'
 import LicenceEndDatesRoutes from '../routes/licences-end-dates.routes.js'
-import LicenceMonitoringStationRoutes from '../routes/licence-monitoring-station.routes.js'
-import LicenceMonitoringStationSetupRoutes from '../routes/licence-monitoring-station-setup.routes.js'
+import LicenceMonitoringStationsRoutes from '../routes/licence-monitoring-stations.routes.js'
+import LicenceMonitoringStationsSetupRoutes from '../routes/licence-monitoring-stations-setup.routes.js'
 import LicenceRoutes from '../routes/licence.routes.js'
 import LicenceVersionsRoutes from '../routes/licence-versions.routes.js'
 import ManageRoutes from '../routes/manage.routes.js'
@@ -58,8 +58,8 @@ const routes = [
   ...NotificationRoutes,
   ...LicenceRoutes,
   ...LicenceEndDatesRoutes,
-  ...LicenceMonitoringStationRoutes,
-  ...LicenceMonitoringStationSetupRoutes,
+  ...LicenceMonitoringStationsRoutes,
+  ...LicenceMonitoringStationsSetupRoutes,
   ...LicenceVersionsRoutes,
   ...JobRoutes,
   ...ManageRoutes,

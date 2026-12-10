@@ -45,7 +45,7 @@ function _actions(canRemoveTags, licenceMonitoringStationId, tag, created) {
   return {
     items: [
       {
-        href: `/system/licence-monitoring-station/${licenceMonitoringStationId}/remove`,
+        href: `/system/licence-monitoring-stations/${licenceMonitoringStationId}/remove`,
         text: 'Remove tag',
         visuallyHiddenText: `Remove ${tag} ${created}`
       }
