@@ -3,7 +3,6 @@
  * @module LicenceMonitoringStationSetupController
  */
 
-import AbstractionPeriodService from '../services/licence-monitoring-stations/setup/abstraction-period.service.js'
 import CheckService from '../services/licence-monitoring-stations/setup/check.service.js'
 import FullConditionService from '../services/licence-monitoring-stations/setup/full-condition.service.js'
 import InitiateSessionService from '../services/licence-monitoring-stations/setup/initiate-session.service.js'
@@ -16,16 +15,7 @@ import SubmitLicenceNumberService from '../services/licence-monitoring-stations/
 import SubmitStopOrReduceService from '../services//licence-monitoring-stations/setup/submit-stop-or-reduce.service.js'
 import SubmitThresholdAndUnitService from '../services/licence-monitoring-stations/setup/submit-threshold-and-unit.service.js'
 import ThresholdAndUnitService from '../services/licence-monitoring-stations/setup/threshold-and-unit.service.js'
-
-export async function abstractionPeriod(request, h) {
-  const {
-    params: { sessionId }
-  } = request
-
-  const pageData = await AbstractionPeriodService(sessionId)
-
-  return h.view('licence-monitoring-stations/setup/abstraction-period.njk', pageData)
-}
+import ViewAbstractionPeriodService from '../services/licence-monitoring-stations/setup/view-abstraction-period.service.js'
 
 export async function check(request, h) {
   const {
@@ -186,4 +176,14 @@ export async function thresholdAndUnit(request, h) {
   const pageData = await ThresholdAndUnitService(sessionId)
 
   return h.view('licence-monitoring-stations/setup/threshold-and-unit.njk', pageData)
+}
+
+export async function viewAbstractionPeriod(request, h) {
+  const {
+    params: { sessionId }
+  } = request
+
+  const pageData = await ViewAbstractionPeriodService(sessionId)
+
+  return h.view('licence-monitoring-stations/setup/abstraction-period.njk', pageData)
 }

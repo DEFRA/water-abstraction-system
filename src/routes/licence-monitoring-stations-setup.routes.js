@@ -5,7 +5,6 @@
  */
 
 import {
-  abstractionPeriod,
   check,
   fullCondition,
   licenceNumber,
@@ -17,7 +16,8 @@ import {
   submitSetup,
   submitStopOrReduce,
   submitThresholdAndUnit,
-  thresholdAndUnit
+  thresholdAndUnit,
+  viewAbstractionPeriod
 } from '../controllers/licence-monitoring-stations-setup.controller.js'
 
 export default [
@@ -137,7 +137,7 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: abstractionPeriod
+      handler: viewAbstractionPeriod
     },
     path: '/licence-monitoring-stations/setup/{sessionId}/abstraction-period'
   },
