@@ -4,7 +4,6 @@
  */
 
 import InitiateSessionService from '../services/licence-monitoring-stations/setup/initiate-session.service.js'
-import LicenceNumberService from '../services/licence-monitoring-stations/setup/licence-number.service.js'
 import StopOrReduceService from '../services/licence-monitoring-stations/setup/stop-or-reduce.service.js'
 import SubmitAbstractionPeriodService from '../services/licence-monitoring-stations/setup/submit-abstraction-period.service.js'
 import SubmitCheckService from '../services/licence-monitoring-stations/setup/submit-check.service.js'
@@ -16,16 +15,7 @@ import ThresholdAndUnitService from '../services/licence-monitoring-stations/set
 import ViewAbstractionPeriodService from '../services/licence-monitoring-stations/setup/view-abstraction-period.service.js'
 import ViewCheckService from '../services/licence-monitoring-stations/setup/view-check.service.js'
 import ViewFullConditionService from '../services/licence-monitoring-stations/setup/view-full-condition.service.js'
-
-export async function licenceNumber(request, h) {
-  const {
-    params: { sessionId }
-  } = request
-
-  const pageData = await LicenceNumberService(sessionId)
-
-  return h.view(`licence-monitoring-stations/setup/licence-number.njk`, pageData)
-}
+import ViewLicenceNumberService from '../services/licence-monitoring-stations/setup/view-licence-number.service.js'
 
 export async function submitAbstractionPeriod(request, h) {
   const {
@@ -186,4 +176,14 @@ export async function viewFullCondition(request, h) {
   const pageData = await ViewFullConditionService(sessionId)
 
   return h.view(`licence-monitoring-stations/setup/full-condition.njk`, pageData)
+}
+
+export async function viewLicenceNumber(request, h) {
+  const {
+    params: { sessionId }
+  } = request
+
+  const pageData = await ViewLicenceNumberService(sessionId)
+
+  return h.view(`licence-monitoring-stations/setup/licence-number.njk`, pageData)
 }

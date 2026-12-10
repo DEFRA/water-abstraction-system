@@ -8,9 +8,9 @@ import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.j
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 // Thing under test
-import LicenceNumberService from '../../../../src/services/licence-monitoring-stations/setup/licence-number.service.js'
+import ViewLicenceNumberService from '../../../../src/services/licence-monitoring-stations/setup/view-licence-number.service.js'
 
-describe('Licence Monitoring Stations - Setup - Licence Number Service', () => {
+describe('Licence Monitoring Stations - Setup - View Licence Number Service', () => {
   let session
   let sessionData
 
@@ -32,7 +32,7 @@ describe('Licence Monitoring Stations - Setup - Licence Number Service', () => {
 
   describe('when called', () => {
     it('returns page data for the view', async () => {
-      const result = await LicenceNumberService(session.id)
+      const result = await ViewLicenceNumberService(session.id)
 
       expect(result).toEqual({
         backLink: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`,

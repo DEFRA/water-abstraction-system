@@ -9,7 +9,6 @@ import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 
 // Things we need to stub
 import * as InitiateSessionService from '../../src/services/licence-monitoring-stations/setup/initiate-session.service.js'
-import * as LicenceNumberService from '../../src/services/licence-monitoring-stations/setup/licence-number.service.js'
 import * as StopOrReduceService from '../../src/services/licence-monitoring-stations/setup/stop-or-reduce.service.js'
 import * as SubmitAbstractionPeriodService from '../../src/services/licence-monitoring-stations/setup/submit-abstraction-period.service.js'
 import * as SubmitCheckService from '../../src/services/licence-monitoring-stations/setup/submit-check.service.js'
@@ -21,6 +20,7 @@ import * as ThresholdAndUnitService from '../../src/services/licence-monitoring-
 import * as ViewAbstractionPeriodService from '../../src/services/licence-monitoring-stations/setup/view-abstraction-period.service.js'
 import * as ViewCheckService from '../../src/services/licence-monitoring-stations/setup/view-check.service.js'
 import * as ViewFullConditionService from '../../src/services/licence-monitoring-stations/setup/view-full-condition.service.js'
+import * as ViewLicenceNumberService from '../../src/services/licence-monitoring-stations/setup/view-licence-number.service.js'
 
 // For running our service
 import { init } from '../../src/server.js'
@@ -280,7 +280,7 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     describe('GET', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
-          vi.spyOn(LicenceNumberService, 'default').mockResolvedValue({
+          vi.spyOn(ViewLicenceNumberService, 'default').mockResolvedValue({
             backLink: `/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`,
             monitoringStationLabel: 'Station Label',
             pageTitle: 'Enter the licence number this threshold applies to'
