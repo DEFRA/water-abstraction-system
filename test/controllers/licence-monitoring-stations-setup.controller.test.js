@@ -89,9 +89,12 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
           vi.spyOn(ViewAbstractionPeriodService, 'default').mockResolvedValue({
-            backLink: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`,
-            monitoringStationLabel: 'Station Label',
-            pageTitle: 'Enter an abstraction period for licence 01/234'
+            backLink: {
+              href: `/system/licence-monitoring-stations/setup/${sessionId}/full-condition`,
+              text: 'Back'
+            },
+            pageTitle: 'Enter an abstraction period for licence 01/234',
+            pageTitleCaption: 'Station Label'
           })
         })
 
@@ -107,7 +110,9 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     describe('POST', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
-          vi.spyOn(SubmitAbstractionPeriodService, 'default').mockResolvedValue({})
+          vi.spyOn(SubmitAbstractionPeriodService, 'default').mockResolvedValue({
+            redirectUrl: `/system/licence-monitoring-stations/setup/${sessionId}/check`
+          })
         })
 
         it('redirects to the "check" page', async () => {
@@ -147,8 +152,8 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
                 }
               ]
             },
-            monitoringStationLabel: 'Station Label',
-            pageTitle: 'Enter an abstraction period for licence 01/234'
+            pageTitle: 'Enter an abstraction period for licence 01/234',
+            pageTitleCaption: 'Station Label'
           })
         })
 
@@ -209,9 +214,12 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
           vi.spyOn(ViewFullConditionService, 'default').mockResolvedValue({
-            backLink: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`,
-            monitoringStationLabel: 'Station Label',
-            pageTitle: 'Select the full condition for licence 01/234'
+            backLink: {
+              href: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`,
+              text: 'Back'
+            },
+            pageTitle: 'Select the full condition for licence 01/234',
+            pageTitleCaption: 'Station Label'
           })
         })
 
@@ -228,7 +236,9 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
       describe('when the request succeeds', () => {
         describe('and the user selects an option requiring abstraction period entry', () => {
           beforeEach(() => {
-            vi.spyOn(SubmitFullConditionService, 'default').mockResolvedValue({ abstractionPeriod: true })
+            vi.spyOn(SubmitFullConditionService, 'default').mockResolvedValue({
+              redirectUrl: `/system/licence-monitoring-stations/setup/${sessionId}/abstraction-period`
+            })
           })
 
           it('redirects to the "abstraction-period" page', async () => {
@@ -243,7 +253,9 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
 
         describe('and the user selects an option not requiring abstraction period entry', () => {
           beforeEach(() => {
-            vi.spyOn(SubmitFullConditionService, 'default').mockResolvedValue({ abstractionPeriod: false })
+            vi.spyOn(SubmitFullConditionService, 'default').mockResolvedValue({
+              redirectUrl: `/system/licence-monitoring-stations/setup/${sessionId}/check`
+            })
           })
 
           it('redirects to the "check" page', async () => {
@@ -256,11 +268,17 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
 
         describe('and the validation fails', () => {
           beforeEach(() => {
-            vi.spyOn(ViewFullConditionService, 'default').mockResolvedValue({
-              backLink: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`,
-              error: { text: 'Select a condition' },
-              monitoringStationLabel: 'Station Label',
-              pageTitle: 'Select the full condition for licence 01/234'
+            vi.spyOn(SubmitFullConditionService, 'default').mockResolvedValue({
+              backLink: {
+                href: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`,
+                text: 'Back'
+              },
+              error: {
+                condition: { text: 'Select a condition' },
+                errorList: [{ href: '#condition', text: 'Select a condition' }]
+              },
+              pageTitle: 'Select the full condition for licence 01/234',
+              pageTitleCaption: 'Station Label'
             })
           })
 

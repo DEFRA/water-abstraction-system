@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // Test helpers
 import LicenceModel from 'water-abstraction-engine/models/licence.model.js'
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
+import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 import { generateLicenceRef, generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
@@ -19,8 +20,11 @@ describe('Licence Monitoring Stations - Setup - Submit Licence Number Service', 
   let payload
   let session
   let sessionData
+  let yarStub
 
   beforeEach(() => {
+    yarStub = YarStub()
+
     licence = LicenceModel.fromJson({
       expiredDate: null,
       id: generateUUID(),
@@ -54,7 +58,7 @@ describe('Licence Monitoring Stations - Setup - Submit Licence Number Service', 
       })
 
       it('saves the submitted value', async () => {
-        await SubmitLicenceNumberService(session.id, payload)
+        await SubmitLicenceNumberService(session.id, payload, yarStub)
 
         expect(session).toEqual({
           ...session,
@@ -64,11 +68,17 @@ describe('Licence Monitoring Stations - Setup - Submit Licence Number Service', 
       })
 
       it('continues the journey', async () => {
-        const result = await SubmitLicenceNumberService(session.id, payload)
+        const result = await SubmitLicenceNumberService(session.id, payload, yarStub)
 
         expect(result).toEqual({
           redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/full-condition`
         })
+      })
+
+      it('does not set a notification', async () => {
+        await SubmitLicenceNumberService(session.id, payload, yarStub)
+
+        expect(yarStub.flash).not.toHaveBeenCalled()
       })
     })
 
@@ -87,7 +97,7 @@ describe('Licence Monitoring Stations - Setup - Submit Licence Number Service', 
         })
 
         it('saves the submitted value', async () => {
-          await SubmitLicenceNumberService(session.id, payload)
+          await SubmitLicenceNumberService(session.id, payload, yarStub)
 
           expect(session).toEqual({
             ...session,
@@ -97,11 +107,44 @@ describe('Licence Monitoring Stations - Setup - Submit Licence Number Service', 
         })
 
         it('continues the journey instead of returning to the /check page', async () => {
-          const result = await SubmitLicenceNumberService(session.id, payload)
+          const result = await SubmitLicenceNumberService(session.id, payload, yarStub)
 
           expect(result).toEqual({
             redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/full-condition`
           })
+        })
+
+        it('sets a notification', async () => {
+          await SubmitLicenceNumberService(session.id, payload, yarStub)
+
+          const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
+
+          expect(flashType).toEqual('notification')
+          expect(bannerMessage).toEqual({ text: 'Licence number updated', titleText: 'Updated' })
+        })
+      })
+
+      describe('and the submitted value has not changed', () => {
+        beforeEach(() => {
+          payload = { licenceRef: licence.licenceRef }
+
+          session = SessionModelStub({ ...sessionData, licenceRef: licence.licenceRef })
+
+          vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+        })
+
+        it('returns to the /check page', async () => {
+          const result = await SubmitLicenceNumberService(session.id, payload, yarStub)
+
+          expect(result).toEqual({
+            redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/check`
+          })
+        })
+
+        it('does not set a notification', async () => {
+          await SubmitLicenceNumberService(session.id, payload, yarStub)
+
+          expect(yarStub.flash).not.toHaveBeenCalled()
         })
       })
     })
@@ -122,7 +165,7 @@ describe('Licence Monitoring Stations - Setup - Submit Licence Number Service', 
       })
 
       it('returns page data for the view, with errors', async () => {
-        const result = await SubmitLicenceNumberService(session.id, payload)
+        const result = await SubmitLicenceNumberService(session.id, payload, yarStub)
 
         expect(result).toEqual({
           backLink: {
@@ -153,7 +196,7 @@ describe('Licence Monitoring Stations - Setup - Submit Licence Number Service', 
       })
 
       it('returns page data for the view, with errors', async () => {
-        const result = await SubmitLicenceNumberService(session.id, payload)
+        const result = await SubmitLicenceNumberService(session.id, payload, yarStub)
 
         expect(result).toEqual({
           backLink: {

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import LicenceVersionPurposeConditionHelper from 'water-abstraction-engine/test/helpers/licence-version-purpose-condition.helper.js'
 import LicenceVersionPurposeHelper from 'water-abstraction-engine/test/helpers/licence-version-purpose.helper.js'
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
+import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 
 // Things to stub
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
@@ -19,6 +20,7 @@ describe('Licence Monitoring Stations - Setup - Submit Full Condition Service', 
   let payload
   let session
   let sessionData
+  let yarStub
 
   const pageData = {
     pageData: 'PAGE_DATA'
@@ -54,6 +56,8 @@ describe('Licence Monitoring Stations - Setup - Submit Full Condition Service', 
       }
     ])
     vi.spyOn(ViewFullConditionService, 'default').mockResolvedValue(pageData)
+
+    yarStub = YarStub()
   })
 
   afterEach(() => {
@@ -62,14 +66,14 @@ describe('Licence Monitoring Stations - Setup - Submit Full Condition Service', 
 
   describe('when called', () => {
     it('saves the submitted value', async () => {
-      await SubmitFullConditionService(session.id, payload)
+      await SubmitFullConditionService(session.id, payload, yarStub)
 
       expect(session.conditionId).toEqual(payload.condition)
       expect(session.$update).toHaveBeenCalled()
     })
 
     it('saves the abstraction period', async () => {
-      await SubmitFullConditionService(session.id, payload)
+      await SubmitFullConditionService(session.id, payload, yarStub)
 
       expect(session.abstractionPeriodEndDay).toEqual(31)
       expect(session.abstractionPeriodEndMonth).toEqual(3)
@@ -78,7 +82,7 @@ describe('Licence Monitoring Stations - Setup - Submit Full Condition Service', 
     })
 
     it('saves the condition display text', async () => {
-      await SubmitFullConditionService(session.id, payload)
+      await SubmitFullConditionService(session.id, payload, yarStub)
 
       expect(session.conditionDisplayText).toEqual(
         'LICENCE_VERSION_CONDITION_TYPE_DISPLAY_TITLE 1: NOTES (Additional information 1: PARAM_1) (Additional information 2: PARAM_2)'
@@ -90,18 +94,69 @@ describe('Licence Monitoring Stations - Setup - Submit Full Condition Service', 
         payload = { condition: 'no_condition' }
       })
 
-      it('returns true for abstractionPeriod', async () => {
-        const result = await SubmitFullConditionService(session.id, payload)
+      it('continues the journey to the abstraction period page', async () => {
+        const result = await SubmitFullConditionService(session.id, payload, yarStub)
 
-        expect(result).toEqual({ abstractionPeriod: true })
+        expect(result).toEqual({
+          redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/abstraction-period`
+        })
       })
     })
 
     describe('and a UUID was passed in the payload', () => {
-      it('returns false for abstractionPeriod', async () => {
-        const result = await SubmitFullConditionService(session.id, payload)
+      it('returns the check page as the next page in the journey', async () => {
+        const result = await SubmitFullConditionService(session.id, payload, yarStub)
 
-        expect(result).toEqual({ abstractionPeriod: false })
+        expect(result).toEqual({
+          redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/check`
+        })
+      })
+    })
+
+    describe('when the check page has', () => {
+      describe('been visited', () => {
+        beforeEach(() => {
+          session = SessionModelStub({
+            ...sessionData,
+            checkPageVisited: true,
+            conditionId: payload.condition
+          })
+
+          vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+        })
+
+        describe('and the "session" and "payload" value', () => {
+          describe('match', () => {
+            it('does not set a notification', async () => {
+              await SubmitFullConditionService(session.id, payload, yarStub)
+
+              expect(yarStub.flash).not.toHaveBeenCalled()
+            })
+          })
+
+          describe('do not match', () => {
+            beforeEach(() => {
+              payload = { condition: 'no_condition' }
+            })
+
+            it('sets a notification', async () => {
+              await SubmitFullConditionService(session.id, payload, yarStub)
+
+              const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
+
+              expect(flashType).toEqual('notification')
+              expect(bannerMessage).toEqual({ text: 'Licence condition updated', titleText: 'Updated' })
+            })
+          })
+        })
+      })
+
+      describe('not been visited', () => {
+        it('does not set a notification', async () => {
+          await SubmitFullConditionService(session.id, payload, yarStub)
+
+          expect(yarStub.flash).not.toHaveBeenCalled()
+        })
       })
     })
   })
@@ -112,10 +167,13 @@ describe('Licence Monitoring Stations - Setup - Submit Full Condition Service', 
     })
 
     it('returns page data for the view, with errors', async () => {
-      const result = await SubmitFullConditionService(session.id, payload)
+      const result = await SubmitFullConditionService(session.id, payload, yarStub)
 
       expect(result).toEqual({
-        error: { text: 'Select a condition' },
+        error: {
+          condition: { text: 'Select a condition' },
+          errorList: [{ href: '#condition', text: 'Select a condition' }]
+        },
         ...pageData
       })
     })

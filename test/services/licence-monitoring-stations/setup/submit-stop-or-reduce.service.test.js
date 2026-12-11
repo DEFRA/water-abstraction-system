@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
+import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
@@ -15,8 +16,11 @@ describe('Licence Monitoring Stations - Setup - Stop Or Reduce service', () => {
   let payload
   let session
   let sessionData
+  let yarStub
 
   beforeEach(() => {
+    yarStub = YarStub()
+
     sessionData = {
       id: generateUUID(),
       label: 'MONITORING STATION X',
@@ -41,7 +45,7 @@ describe('Licence Monitoring Stations - Setup - Stop Or Reduce service', () => {
       })
 
       it('saves the submitted option', async () => {
-        await SubmitStopOrReduceService(session.id, payload)
+        await SubmitStopOrReduceService(session.id, payload, yarStub)
 
         expect(session).toEqual({
           ...session,
@@ -53,11 +57,17 @@ describe('Licence Monitoring Stations - Setup - Stop Or Reduce service', () => {
       })
 
       it('continues the journey', async () => {
-        const result = await SubmitStopOrReduceService(session.id, payload)
+        const result = await SubmitStopOrReduceService(session.id, payload, yarStub)
 
         expect(result).toEqual({
           redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/licence-number`
         })
+      })
+
+      it('does not set a notification', async () => {
+        await SubmitStopOrReduceService(session.id, payload, yarStub)
+
+        expect(yarStub.flash).not.toHaveBeenCalled()
       })
     })
 
@@ -71,7 +81,7 @@ describe('Licence Monitoring Stations - Setup - Stop Or Reduce service', () => {
       })
 
       it('saves the submitted option', async () => {
-        await SubmitStopOrReduceService(session.id, payload)
+        await SubmitStopOrReduceService(session.id, payload, yarStub)
 
         expect(session).toEqual({
           ...session,
@@ -83,10 +93,33 @@ describe('Licence Monitoring Stations - Setup - Stop Or Reduce service', () => {
       })
 
       it('returns to the /check page', async () => {
-        const result = await SubmitStopOrReduceService(session.id, payload)
+        const result = await SubmitStopOrReduceService(session.id, payload, yarStub)
 
         expect(result).toEqual({
           redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/check`
+        })
+      })
+
+      it('sets a notification', async () => {
+        await SubmitStopOrReduceService(session.id, payload, yarStub)
+
+        const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
+
+        expect(flashType).toEqual('notification')
+        expect(bannerMessage).toEqual({ text: 'Type updated', titleText: 'Updated' })
+      })
+
+      describe('and the submitted value has not changed', () => {
+        beforeEach(() => {
+          session = SessionModelStub({ ...sessionData, reduceAtThreshold: null, stopOrReduce: 'stop' })
+
+          vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+        })
+
+        it('does not set a notification', async () => {
+          await SubmitStopOrReduceService(session.id, payload, yarStub)
+
+          expect(yarStub.flash).not.toHaveBeenCalled()
         })
       })
     })
@@ -102,7 +135,7 @@ describe('Licence Monitoring Stations - Setup - Stop Or Reduce service', () => {
     })
 
     it('returns page data for the view, with errors', async () => {
-      const result = await SubmitStopOrReduceService(session.id, payload)
+      const result = await SubmitStopOrReduceService(session.id, payload, yarStub)
 
       expect(result).toEqual({
         backLink: {

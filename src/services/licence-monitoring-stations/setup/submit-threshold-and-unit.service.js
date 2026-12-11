@@ -6,6 +6,7 @@
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 import { checkUrl } from 'water-abstraction-engine/lib/check-page.lib.js'
+import { flashNotification } from 'water-abstraction-engine/lib/general.lib.js'
 
 import ThresholdAndUnitPresenter from '../../../presenters/licence-monitoring-stations/setup/threshold-and-unit.presenter.js'
 import ThresholdAndUnitValidator from '../../../validators/licence-monitoring-stations/setup/threshold-and-unit.validator.js'
@@ -21,11 +22,12 @@ import ThresholdAndUnitValidator from '../../../validators/licence-monitoring-st
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
+ * @param {object} yar - The Hapi `request.yar` session manager passed on by the controller
  *
  * @returns {Promise<object>} If no errors the page data for the threshold and unit page else the validation error
  * details
  */
-export default async function submitThresholdAndUnitService(sessionId, payload) {
+export default async function submitThresholdAndUnitService(sessionId, payload, yar) {
   const session = await FetchSessionDal(sessionId)
 
   const validationResult = _validate(payload)
@@ -35,6 +37,8 @@ export default async function submitThresholdAndUnitService(sessionId, payload) 
   // as `validationResult.value.threshold` (whereas in the payload it is `threshold-{unit}`) and this is how we save it
   // in the session.
   if (validationResult.value) {
+    _notification(session, validationResult.value, yar)
+
     await _save(session, validationResult.value)
 
     return {
@@ -49,6 +53,14 @@ export default async function submitThresholdAndUnitService(sessionId, payload) 
   return {
     error: validationResult.error,
     ...pageData
+  }
+}
+
+function _notification(session, value, yar) {
+  const changed = session.threshold !== Number(value.threshold) || session.unit !== value.unit
+
+  if (session.checkPageVisited && changed) {
+    flashNotification(yar, 'Updated', 'Threshold updated')
   }
 }
 

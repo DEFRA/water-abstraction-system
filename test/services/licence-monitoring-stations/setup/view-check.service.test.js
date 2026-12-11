@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
+import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 
 // Things to stub
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
@@ -13,6 +14,7 @@ import ViewCheckService from '../../../../src/services/licence-monitoring-statio
 describe('Licence Monitoring Stations - Setup - View Check Service', () => {
   let session
   let sessionData
+  let yarStub
 
   beforeEach(() => {
     sessionData = {
@@ -33,6 +35,9 @@ describe('Licence Monitoring Stations - Setup - View Check Service', () => {
     session = SessionModelStub(sessionData)
 
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+
+    yarStub = YarStub()
+    yarStub.flash.mockReturnValue([{ text: 'Threshold updated', titleText: 'Updated' }])
   })
 
   afterEach(() => {
@@ -41,7 +46,7 @@ describe('Licence Monitoring Stations - Setup - View Check Service', () => {
 
   describe('when called', () => {
     it('returns the expected output', async () => {
-      const result = await ViewCheckService(session.id)
+      const result = await ViewCheckService(session.id, yarStub)
 
       expect(result).toEqual({
         abstractionPeriod: '1 February to 3 April',
@@ -55,15 +60,16 @@ describe('Licence Monitoring Stations - Setup - View Check Service', () => {
           threshold: `/system/licence-monitoring-stations/setup/${session.id}/threshold-and-unit`,
           type: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`
         },
-        monitoringStationLabel: 'LABEL',
+        notification: { text: 'Threshold updated', titleText: 'Updated' },
         pageTitle: 'Check the restriction details',
+        pageTitleCaption: 'LABEL',
         threshold: '100Ml/d',
         type: 'Stop'
       })
     })
 
     it('sets the "checkPageVisited" flag to "true"', async () => {
-      await ViewCheckService(session.id)
+      await ViewCheckService(session.id, yarStub)
 
       expect(session.checkPageVisited).toBe(true)
       expect(session.$update).toHaveBeenCalled()

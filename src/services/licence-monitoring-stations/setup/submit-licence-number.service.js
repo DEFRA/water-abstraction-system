@@ -7,6 +7,7 @@
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 import { checkUrl } from 'water-abstraction-engine/lib/check-page.lib.js'
+import { flashNotification } from 'water-abstraction-engine/lib/general.lib.js'
 
 import FetchLicenceDal from '../../../dal/licence-monitoring-stations/setup/fetch-licence.dal.js'
 import LicenceNumberPresenter from '../../../presenters/licence-monitoring-stations/setup/licence-number.presenter.js'
@@ -17,10 +18,11 @@ import LicenceNumberValidator from '../../../validators/licence-monitoring-stati
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
+ * @param {object} yar - The Hapi `request.yar` session manager passed on by the controller
  *
  * @returns {Promise<object>} - The data formatted for the view template
  */
-export default async function submitLicenceNumberService(sessionId, payload) {
+export default async function submitLicenceNumberService(sessionId, payload, yar) {
   const session = await FetchSessionDal(sessionId)
 
   const licence = await _fetchLicence(payload)
@@ -29,6 +31,8 @@ export default async function submitLicenceNumberService(sessionId, payload) {
 
   if (!validationResult) {
     const licenceRefChanged = payload.licenceRef !== session.licenceRef
+
+    _notification(session, licenceRefChanged, yar)
 
     await _save(session, payload, licence, licenceRefChanged)
 
@@ -53,6 +57,12 @@ async function _fetchLicence(payload) {
   }
 
   return FetchLicenceDal(payload.licenceRef)
+}
+
+function _notification(session, licenceRefChanged, yar) {
+  if (session.checkPageVisited && licenceRefChanged) {
+    flashNotification(yar, 'Updated', 'Licence number updated')
+  }
 }
 
 async function _save(session, payload, licence, licenceRefChanged) {

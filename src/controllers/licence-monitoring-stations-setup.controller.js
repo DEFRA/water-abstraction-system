@@ -28,17 +28,17 @@ export async function setup(request, h) {
 export async function submitAbstractionPeriod(request, h) {
   const {
     params: { sessionId },
-    payload
+    payload,
+    yar
   } = request
 
-  const pageData = await SubmitAbstractionPeriodService(sessionId, payload)
+  const pageData = await SubmitAbstractionPeriodService(sessionId, payload, yar)
 
   if (pageData.error) {
     return h.view(`licence-monitoring-stations/setup/abstraction-period.njk`, pageData)
   }
 
-  // This is the last step in the journey so we will always move on to the check page
-  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
+  return h.redirect(pageData.redirectUrl)
 }
 
 export async function submitCheck(request, h) {
@@ -57,31 +57,27 @@ export async function submitCheck(request, h) {
 export async function submitFullCondition(request, h) {
   const {
     params: { sessionId },
-    payload
+    payload,
+    yar
   } = request
 
-  const pageData = await SubmitFullConditionService(sessionId, payload)
+  const pageData = await SubmitFullConditionService(sessionId, payload, yar)
 
   if (pageData.error) {
     return h.view(`licence-monitoring-stations/setup/full-condition.njk`, pageData)
   }
 
-  // If the user selected a non-condition option then they must enter the abstraction period
-  if (pageData.abstractionPeriod) {
-    return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/abstraction-period`)
-  }
-
-  // Otherwise, they've reached the end of the journey so we send them to the check page
-  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
+  return h.redirect(pageData.redirectUrl)
 }
 
 export async function submitLicenceNumber(request, h) {
   const {
     params: { sessionId },
-    payload
+    payload,
+    yar
   } = request
 
-  const pageData = await SubmitLicenceNumberService(sessionId, payload)
+  const pageData = await SubmitLicenceNumberService(sessionId, payload, yar)
 
   if (pageData.error) {
     return h.view(`licence-monitoring-stations/setup/licence-number.njk`, pageData)
@@ -93,10 +89,11 @@ export async function submitLicenceNumber(request, h) {
 export async function submitStopOrReduce(request, h) {
   const {
     params: { sessionId },
-    payload
+    payload,
+    yar
   } = request
 
-  const pageData = await SubmitStopOrReduceService(sessionId, payload)
+  const pageData = await SubmitStopOrReduceService(sessionId, payload, yar)
 
   if (pageData.error) {
     return h.view(`licence-monitoring-stations/setup/stop-or-reduce.njk`, pageData)
@@ -108,10 +105,11 @@ export async function submitStopOrReduce(request, h) {
 export async function submitThresholdAndUnit(request, h) {
   const {
     params: { sessionId },
-    payload
+    payload,
+    yar
   } = request
 
-  const pageData = await SubmitThresholdAndUnitService(sessionId, payload)
+  const pageData = await SubmitThresholdAndUnitService(sessionId, payload, yar)
 
   if (pageData.error) {
     return h.view('licence-monitoring-stations/setup/threshold-and-unit.njk', pageData)
@@ -129,9 +127,12 @@ export async function viewAbstractionPeriod(request, h) {
 }
 
 export async function viewCheck(request, h) {
-  const { sessionId } = request.params
+  const {
+    params: { sessionId },
+    yar
+  } = request
 
-  const pageData = await ViewCheckService(sessionId)
+  const pageData = await ViewCheckService(sessionId, yar)
 
   return h.view(`licence-monitoring-stations/setup/check.njk`, pageData)
 }

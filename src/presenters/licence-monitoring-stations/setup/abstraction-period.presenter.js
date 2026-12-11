@@ -28,8 +28,8 @@ export default function abstractionPeriodPresenter(session) {
     abstractionPeriodStartDay,
     abstractionPeriodStartMonth,
     backLink: _backLink(session),
-    monitoringStationLabel: label,
-    pageTitle: `Enter an abstraction period for licence ${licenceRef}`
+    pageTitle: `Enter an abstraction period for licence ${licenceRef}`,
+    pageTitleCaption: label
   }
 }
 

@@ -37,8 +37,8 @@ describe('Licence Monitoring Station - Setup - Check Presenter', () => {
         abstractionPeriodManuallyEntered: false,
         condition: 'CONDITION_DISPLAY_TEXT',
         licenceRef: 'LICENCE_REF',
-        monitoringStationLabel: 'LABEL',
         pageTitle: 'Check the restriction details',
+        pageTitleCaption: 'LABEL',
         threshold: '100Ml/d',
         type: 'Stop'
       })

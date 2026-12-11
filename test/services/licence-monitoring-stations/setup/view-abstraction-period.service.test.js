@@ -46,8 +46,8 @@ describe('Licence Monitoring Stations - Setup - View Abstraction Period Service'
           href: `/system/licence-monitoring-stations/setup/${session.id}/full-condition`,
           text: 'Back'
         },
-        monitoringStationLabel: 'FRENCHAY',
-        pageTitle: 'Enter an abstraction period for licence 01/115'
+        pageTitle: 'Enter an abstraction period for licence 01/115',
+        pageTitleCaption: 'FRENCHAY'
       })
     })
   })

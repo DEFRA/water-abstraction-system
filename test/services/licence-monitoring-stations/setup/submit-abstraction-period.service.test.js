@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
+import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 
 // Things we need to stub
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
@@ -14,6 +15,7 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
   let payload
   let session
   let sessionData
+  let yarStub
 
   beforeEach(() => {
     payload = {
@@ -31,6 +33,8 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
     session = SessionModelStub(sessionData)
 
     vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+
+    yarStub = YarStub()
   })
 
   afterEach(() => {
@@ -39,7 +43,7 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
 
   describe('when called', () => {
     it('saves the submitted value', async () => {
-      await SubmitAbstractionPeriodService(session.id, payload)
+      await SubmitAbstractionPeriodService(session.id, payload, yarStub)
 
       expect(session.abstractionPeriodStartDay).toEqual('1')
       expect(session.abstractionPeriodStartMonth).toEqual('2')
@@ -49,10 +53,62 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
       expect(session.$update).toHaveBeenCalled()
     })
 
-    it('returns an empty object in order to continue the journey', async () => {
-      const result = await SubmitAbstractionPeriodService(session.id, payload)
+    it('returns the check page as the next page in the journey', async () => {
+      const result = await SubmitAbstractionPeriodService(session.id, payload, yarStub)
 
-      expect(result).toEqual({})
+      expect(result).toEqual({
+        redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/check`
+      })
+    })
+
+    describe('when the check page has', () => {
+      describe('been visited', () => {
+        beforeEach(() => {
+          session = SessionModelStub({
+            ...sessionData,
+            abstractionPeriodEndDay: 3,
+            abstractionPeriodEndMonth: 4,
+            abstractionPeriodStartDay: 1,
+            abstractionPeriodStartMonth: 2,
+            checkPageVisited: true
+          })
+
+          vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+        })
+
+        describe('and the "session" and "payload" value', () => {
+          describe('match', () => {
+            it('does not set a notification', async () => {
+              await SubmitAbstractionPeriodService(session.id, payload, yarStub)
+
+              expect(yarStub.flash).not.toHaveBeenCalled()
+            })
+          })
+
+          describe('do not match', () => {
+            beforeEach(() => {
+              payload = { ...payload, abstractionPeriodEndDay: '30' }
+            })
+
+            it('sets a notification', async () => {
+              await SubmitAbstractionPeriodService(session.id, payload, yarStub)
+
+              const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
+
+              expect(flashType).toEqual('notification')
+              expect(bannerMessage).toEqual({ text: 'Abstraction period updated', titleText: 'Updated' })
+            })
+          })
+        })
+      })
+
+      describe('not been visited', () => {
+        it('does not set a notification', async () => {
+          await SubmitAbstractionPeriodService(session.id, payload, yarStub)
+
+          expect(yarStub.flash).not.toHaveBeenCalled()
+        })
+      })
     })
   })
 
@@ -62,7 +118,7 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
     })
 
     it('returns page data for the view', async () => {
-      const result = await SubmitAbstractionPeriodService(session.id, payload)
+      const result = await SubmitAbstractionPeriodService(session.id, payload, yarStub)
 
       expect(result).toMatchObject({
         abstractionPeriodEndDay: null,
@@ -73,13 +129,13 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
           href: `/system/licence-monitoring-stations/setup/${session.id}/full-condition`,
           text: 'Back'
         },
-        monitoringStationLabel: 'LABEL',
-        pageTitle: 'Enter an abstraction period for licence LICENCE_REF'
+        pageTitle: 'Enter an abstraction period for licence LICENCE_REF',
+        pageTitleCaption: 'LABEL'
       })
     })
 
     it('returns the validation error', async () => {
-      const result = await SubmitAbstractionPeriodService(session.id, payload)
+      const result = await SubmitAbstractionPeriodService(session.id, payload, yarStub)
 
       expect(result.error).toEqual({
         abstractionPeriodEnd: {
@@ -103,7 +159,7 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
 
     describe('because the user has not submitted anything', () => {
       it('includes an error for both input elements', async () => {
-        const result = await SubmitAbstractionPeriodService(session.id, payload)
+        const result = await SubmitAbstractionPeriodService(session.id, payload, yarStub)
 
         expect(result.error).toEqual({
           abstractionPeriodEnd: {
@@ -137,7 +193,7 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
       })
 
       it('includes an error for the start date input element', async () => {
-        const result = await SubmitAbstractionPeriodService(session.id, payload)
+        const result = await SubmitAbstractionPeriodService(session.id, payload, yarStub)
 
         expect(result.error).toEqual({
           abstractionPeriodStart: {
@@ -153,7 +209,7 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
       })
 
       it('includes what was submitted', async () => {
-        const result = await SubmitAbstractionPeriodService(session.id, payload)
+        const result = await SubmitAbstractionPeriodService(session.id, payload, yarStub)
 
         expect(result).toMatchObject({
           abstractionPeriodEndDay: '02',
@@ -175,7 +231,7 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
       })
 
       it('includes an error for the end date input element', async () => {
-        const result = await SubmitAbstractionPeriodService(session.id, payload)
+        const result = await SubmitAbstractionPeriodService(session.id, payload, yarStub)
 
         expect(result.error).toEqual({
           abstractionPeriodEnd: {
@@ -191,7 +247,7 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
       })
 
       it('includes what was submitted', async () => {
-        const result = await SubmitAbstractionPeriodService(session.id, payload)
+        const result = await SubmitAbstractionPeriodService(session.id, payload, yarStub)
 
         expect(result).toMatchObject({
           abstractionPeriodEndDay: null,
@@ -213,7 +269,7 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
       })
 
       it('includes an error for both input elements', async () => {
-        const result = await SubmitAbstractionPeriodService(session.id, payload)
+        const result = await SubmitAbstractionPeriodService(session.id, payload, yarStub)
 
         expect(result.error).toEqual({
           abstractionPeriodEnd: {
@@ -236,7 +292,7 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
       })
 
       it('includes what was submitted', async () => {
-        const result = await SubmitAbstractionPeriodService(session.id, payload)
+        const result = await SubmitAbstractionPeriodService(session.id, payload, yarStub)
 
         expect(result).toMatchObject({
           abstractionPeriodEndDay: 'abc',

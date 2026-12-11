@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
+import YarStub from 'water-abstraction-engine/test/stubs/yar.stub.js'
 import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
@@ -15,8 +16,11 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () 
   let payload
   let session
   let sessionData
+  let yarStub
 
   beforeEach(() => {
+    yarStub = YarStub()
+
     sessionData = {
       id: generateUUID(),
       label: 'MONITORING STATION X',
@@ -41,7 +45,7 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () 
       })
 
       it('saves the submitted option', async () => {
-        await SubmitThresholdAndUnitService(session.id, payload)
+        await SubmitThresholdAndUnitService(session.id, payload, yarStub)
 
         expect(session).toEqual({
           ...session,
@@ -53,11 +57,17 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () 
       })
 
       it('continues the journey', async () => {
-        const result = await SubmitThresholdAndUnitService(session.id, payload)
+        const result = await SubmitThresholdAndUnitService(session.id, payload, yarStub)
 
         expect(result).toEqual({
           redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`
         })
+      })
+
+      it('does not set a notification', async () => {
+        await SubmitThresholdAndUnitService(session.id, payload, yarStub)
+
+        expect(yarStub.flash).not.toHaveBeenCalled()
       })
     })
 
@@ -71,7 +81,7 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () 
       })
 
       it('saves the submitted option', async () => {
-        await SubmitThresholdAndUnitService(session.id, payload)
+        await SubmitThresholdAndUnitService(session.id, payload, yarStub)
 
         expect(session).toEqual({
           ...session,
@@ -83,10 +93,33 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () 
       })
 
       it('returns to the /check page', async () => {
-        const result = await SubmitThresholdAndUnitService(session.id, payload)
+        const result = await SubmitThresholdAndUnitService(session.id, payload, yarStub)
 
         expect(result).toEqual({
           redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/check`
+        })
+      })
+
+      it('sets a notification', async () => {
+        await SubmitThresholdAndUnitService(session.id, payload, yarStub)
+
+        const [flashType, bannerMessage] = yarStub.flash.mock.calls[0]
+
+        expect(flashType).toEqual('notification')
+        expect(bannerMessage).toEqual({ text: 'Threshold updated', titleText: 'Updated' })
+      })
+
+      describe('and the submitted value has not changed', () => {
+        beforeEach(() => {
+          session = SessionModelStub({ ...sessionData, threshold: 1000, unit: 'Ml/d' })
+
+          vi.spyOn(FetchSessionDal, 'default').mockResolvedValue(session)
+        })
+
+        it('does not set a notification', async () => {
+          await SubmitThresholdAndUnitService(session.id, payload, yarStub)
+
+          expect(yarStub.flash).not.toHaveBeenCalled()
         })
       })
     })
@@ -102,7 +135,7 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () 
     })
 
     it('returns page data for the view, with errors', async () => {
-      const result = await SubmitThresholdAndUnitService(session.id, payload)
+      const result = await SubmitThresholdAndUnitService(session.id, payload, yarStub)
 
       expect(result).toEqual({
         backLink: { href: `/system/monitoring-stations/${sessionData.monitoringStationId}`, text: 'Back' },

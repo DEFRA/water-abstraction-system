@@ -49,9 +49,12 @@ describe('Licence Monitoring Stations - Setup - View Full Condition Service', ()
       const result = await ViewFullConditionService(session.id)
 
       expect(result).toEqual({
-        backLink: `/system/licence-monitoring-stations/setup/${session.id}/licence-number`,
-        monitoringStationLabel: 'Monitoring Station',
+        backLink: {
+          href: `/system/licence-monitoring-stations/setup/${session.id}/licence-number`,
+          text: 'Back'
+        },
         pageTitle: `Select the full condition for licence LICENCE_REF`,
+        pageTitleCaption: 'Monitoring Station',
         radioButtons: [
           {
             checked: false,
