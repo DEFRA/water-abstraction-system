@@ -5,46 +5,46 @@
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
+import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
+import { flashNotification } from 'water-abstraction-engine/lib/general.lib.js'
 
 import FetchFullConditionDal from '../../../dal/licence-monitoring-stations/setup/fetch-full-condition.dal.js'
-import FullConditionService from './full-condition.service.js'
 import FullConditionValidator from '../../../validators/licence-monitoring-stations/setup/full-condition.validator.js'
+import ViewFullConditionService from './view-full-condition.service.js'
 
 /**
  * Orchestrates validating the data for `/licence-monitoring-stations/setup/{sessionId}/full-condition`
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
+ * @param {object} yar - The Hapi `request.yar` session manager passed on by the controller
  *
  * @returns {Promise<object>} The data formatted for the view template
  */
-export default async function submitFullConditionService(sessionId, payload) {
+export default async function submitFullConditionService(sessionId, payload, yar) {
+  const session = await FetchSessionDal(sessionId)
+
   const validationResult = _validate(payload)
 
   if (!validationResult) {
-    const session = await FetchSessionDal(sessionId)
+    _notification(session, payload, yar)
 
     // On the check page we want to display the exact text of the chosen condition (including the condition number) plus
     // its abstraction period. To do this we need to re-fetch the condition. We can then save the info in the session.
     // We do this once here to avoid hitting the db every time we render the check page.
     const { condition, conditionIndex } = await _fetchCondition(session.licenceId, payload.condition)
 
-    const conditionDisplayText = await _determineConditionDisplayText(condition, conditionIndex)
-    const abstractionPeriod = await _determineAbstractionPeriod(condition)
+    const conditionDisplayText = _determineConditionDisplayText(condition, conditionIndex)
+    const abstractionPeriod = _determineAbstractionPeriod(condition)
 
     await _save(session, abstractionPeriod, conditionDisplayText, payload)
 
-    // If the user selected a non-condition option then they will proceed to the "enter abstraction period" page.
-    // Ordinarily we would also return `checkPageVisited` to say whether the user should be forwarded there; however,
-    // if the user has selected a condition option then they've reached the end of the journey so will go to the check
-    // page, and if they selected a non-condition option then they must enter an abstraction period no matter what.
-    // We therefore don't care about `checkPageVisited` on this particular page.
     return {
-      abstractionPeriod: payload.condition === 'no_condition'
+      redirectUrl: _redirectUrl(sessionId, payload)
     }
   }
 
-  const pageData = await FullConditionService(sessionId)
+  const pageData = await ViewFullConditionService(sessionId)
 
   return {
     error: validationResult,
@@ -52,7 +52,7 @@ export default async function submitFullConditionService(sessionId, payload) {
   }
 }
 
-async function _determineAbstractionPeriod(condition) {
+function _determineAbstractionPeriod(condition) {
   if (!condition) {
     return null
   }
@@ -63,7 +63,7 @@ async function _determineAbstractionPeriod(condition) {
   return { abstractionPeriodEndDay, abstractionPeriodEndMonth, abstractionPeriodStartDay, abstractionPeriodStartMonth }
 }
 
-async function _determineConditionDisplayText(condition, conditionIndex) {
+function _determineConditionDisplayText(condition, conditionIndex) {
   if (!condition) {
     return 'None'
   }
@@ -94,6 +94,22 @@ async function _fetchCondition(licenceId, conditionId) {
   return { condition: conditions[conditionIndex], conditionIndex }
 }
 
+function _notification(session, payload, yar) {
+  if (session.checkPageVisited && session.conditionId !== payload.condition) {
+    flashNotification(yar, 'Updated', 'Licence condition updated')
+  }
+}
+
+function _redirectUrl(sessionId, payload) {
+  // If the user selected the non-condition option they must always enter an abstraction period, even if they came from
+  // the check page. Selecting a condition means the abstraction period comes from it, so the journey is complete.
+  if (payload.condition === 'no_condition') {
+    return `/system/licence-monitoring-stations/setup/${sessionId}/abstraction-period`
+  }
+
+  return `/system/licence-monitoring-stations/setup/${sessionId}/check`
+}
+
 async function _save(session, abstractionPeriod, conditionDisplayText, payload) {
   if (abstractionPeriod) {
     session.abstractionPeriodStartDay = abstractionPeriod.abstractionPeriodStartDay
@@ -109,15 +125,7 @@ async function _save(session, abstractionPeriod, conditionDisplayText, payload) 
 }
 
 function _validate(payload) {
-  const validation = FullConditionValidator(payload)
+  const validationResult = FullConditionValidator(payload)
 
-  if (!validation.error) {
-    return null
-  }
-
-  const { message } = validation.error.details[0]
-
-  return {
-    text: message
-  }
+  return formatValidationResult(validationResult)
 }

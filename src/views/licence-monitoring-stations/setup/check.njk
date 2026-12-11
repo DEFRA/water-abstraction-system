@@ -3,13 +3,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 
-{% block content %}
-  {# Main heading #}
-  <span class="govuk-heading-l govuk-!-margin-bottom-3">
-    <span class="govuk-caption-l">{{ monitoringStationLabel }}</span> {{ pageTitle }}
-  </span>
-
-  {# Summary list #}
+{% block pageContent %}
   <div class="govuk-!-margin-bottom-9">
     {{ govukSummaryList({
       rows: [
@@ -82,11 +76,18 @@
     }) }}
   </div>
 
-  <div>
-    <form method="post">
-      <input type="hidden" name="wrlsCrumb" value="{{wrlsCrumb}}"/>
+  <form method="post">
+    <input type="hidden" name="wrlsCrumb" value="{{wrlsCrumb}}"/>
 
+    <div class="govuk-button-group">
       {{ govukButton({ text: "Confirm", preventDoubleClick: true }) }}
-    </form>
-  </div>
+
+      {{ govukButton({
+        text: "Cancel",
+        classes: "govuk-button--secondary",
+        preventDoubleClick: true,
+        href: links.cancel
+      }) }}
+    </div>
+  </form>
 {% endblock %}

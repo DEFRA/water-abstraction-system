@@ -5,19 +5,21 @@
  */
 
 import {
-  abstractionPeriod,
-  check,
-  fullCondition,
-  licenceNumber,
-  stopOrReduce,
+  setup,
   submitAbstractionPeriod,
+  submitCancel,
   submitCheck,
   submitFullCondition,
   submitLicenceNumber,
-  submitSetup,
   submitStopOrReduce,
   submitThresholdAndUnit,
-  thresholdAndUnit
+  viewAbstractionPeriod,
+  viewCancel,
+  viewCheck,
+  viewFullCondition,
+  viewLicenceNumber,
+  viewStopOrReduce,
+  viewThresholdAndUnit
 } from '../controllers/licence-monitoring-stations-setup.controller.js'
 
 export default [
@@ -29,7 +31,7 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: submitSetup
+      handler: setup
     },
     path: '/licence-monitoring-stations/setup'
   },
@@ -41,7 +43,7 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: thresholdAndUnit
+      handler: viewThresholdAndUnit
     },
     path: '/licence-monitoring-stations/setup/{sessionId}/threshold-and-unit'
   },
@@ -65,7 +67,7 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: stopOrReduce
+      handler: viewStopOrReduce
     },
     path: '/licence-monitoring-stations/setup/{sessionId}/stop-or-reduce'
   },
@@ -89,7 +91,7 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: licenceNumber
+      handler: viewLicenceNumber
     },
     path: '/licence-monitoring-stations/setup/{sessionId}/licence-number'
   },
@@ -113,7 +115,7 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: fullCondition
+      handler: viewFullCondition
     },
     path: '/licence-monitoring-stations/setup/{sessionId}/full-condition'
   },
@@ -137,7 +139,7 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: abstractionPeriod
+      handler: viewAbstractionPeriod
     },
     path: '/licence-monitoring-stations/setup/{sessionId}/abstraction-period'
   },
@@ -161,7 +163,31 @@ export default [
           scope: ['manage_gauging_station_licence_links']
         }
       },
-      handler: check
+      handler: viewCancel
+    },
+    path: '/licence-monitoring-stations/setup/{sessionId}/cancel'
+  },
+  {
+    method: 'POST',
+    options: {
+      auth: {
+        access: {
+          scope: ['manage_gauging_station_licence_links']
+        }
+      },
+      handler: submitCancel
+    },
+    path: '/licence-monitoring-stations/setup/{sessionId}/cancel'
+  },
+  {
+    method: 'GET',
+    options: {
+      auth: {
+        access: {
+          scope: ['manage_gauging_station_licence_links']
+        }
+      },
+      handler: viewCheck
     },
     path: '/licence-monitoring-stations/setup/{sessionId}/check'
   },

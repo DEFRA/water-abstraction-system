@@ -4,6 +4,9 @@
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
+import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
+import { checkUrl } from 'water-abstraction-engine/lib/check-page.lib.js'
+import { flashNotification } from 'water-abstraction-engine/lib/general.lib.js'
 
 import StopOrReducePresenter from '../../../presenters/licence-monitoring-stations/setup/stop-or-reduce.presenter.js'
 import StopOrReduceValidator from '../../../validators/licence-monitoring-stations/setup/stop-or-reduce.validator.js'
@@ -13,19 +16,22 @@ import StopOrReduceValidator from '../../../validators/licence-monitoring-statio
  *
  * @param {string} sessionId - The UUID of the current session
  * @param {object} payload - The submitted form data
+ * @param {object} yar - The Hapi `request.yar` session manager passed on by the controller
  *
  * @returns {Promise<object>} - The data formatted for the view template
  */
-export default async function submitStopOrReduceService(sessionId, payload) {
+export default async function submitStopOrReduceService(sessionId, payload, yar) {
   const session = await FetchSessionDal(sessionId)
 
   const validationResult = _validate(payload)
 
   if (!validationResult) {
+    _notification(session, payload, yar)
+
     await _save(session, payload)
 
     return {
-      checkPageVisited: session.checkPageVisited
+      redirectUrl: checkUrl(session, `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`)
     }
   }
 
@@ -34,6 +40,16 @@ export default async function submitStopOrReduceService(sessionId, payload) {
   return {
     error: validationResult,
     ...formattedData
+  }
+}
+
+function _notification(session, payload, yar) {
+  const changed =
+    session.stopOrReduce !== payload.stopOrReduce ||
+    (session.reduceAtThreshold ?? null) !== (payload.reduceAtThreshold ?? null)
+
+  if (session.checkPageVisited && changed) {
+    flashNotification(yar, 'Updated', 'Type updated')
   }
 }
 
@@ -52,19 +68,7 @@ function _submittedSessionData(session, payload) {
 }
 
 function _validate(payload) {
-  const validation = StopOrReduceValidator(payload)
+  const validationResult = StopOrReduceValidator(payload)
 
-  if (!validation.error) {
-    return null
-  }
-
-  const { message, path } = validation.error.details[0]
-
-  const result = {
-    message,
-    reduceAtThresholdRadioElement: path[0] === 'reduceAtThreshold' ? { text: message } : null,
-    stopOrReduceRadioElement: path[0] === 'stopOrReduce' ? { text: message } : null
-  }
-
-  return result
+  return formatValidationResult(validationResult)
 }
