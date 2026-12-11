@@ -25,7 +25,7 @@ export default async function submitLicenceNumberService(sessionId, payload) {
 
   const licence = payload.licenceRef ? await FetchLicenceDal(payload.licenceRef) : null
 
-  const validationResult = await _validate(payload, licence)
+  const validationResult = _validate(payload, licence)
 
   if (!validationResult) {
     const licenceRefChanged = payload.licenceRef !== session.licenceRef
@@ -59,7 +59,7 @@ async function _save(session, payload, licence, licenceRefChanged) {
   await session.$update()
 }
 
-async function _validate(payload, licence) {
+function _validate(payload, licence) {
   const validationResult = LicenceNumberValidator(payload, licence)
 
   return formatValidationResult(validationResult)
