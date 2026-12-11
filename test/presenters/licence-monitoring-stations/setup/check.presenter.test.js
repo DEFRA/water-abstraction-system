@@ -50,6 +50,7 @@ describe('Licence Monitoring Station - Setup - Check Presenter', () => {
       expect(result.links).toEqual({
         abstractionPeriod:
           '/system/licence-monitoring-stations/setup/b9593e3f-865e-4594-a686-2be8910a876b/abstraction-period',
+        cancel: '/system/licence-monitoring-stations/setup/b9593e3f-865e-4594-a686-2be8910a876b/cancel',
         licenceCondition:
           '/system/licence-monitoring-stations/setup/b9593e3f-865e-4594-a686-2be8910a876b/full-condition',
         licenceNumber: '/system/licence-monitoring-stations/setup/b9593e3f-865e-4594-a686-2be8910a876b/licence-number',

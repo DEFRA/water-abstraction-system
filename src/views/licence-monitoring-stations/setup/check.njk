@@ -79,6 +79,15 @@
   <form method="post">
     <input type="hidden" name="wrlsCrumb" value="{{wrlsCrumb}}"/>
 
-    {{ govukButton({ text: "Confirm", preventDoubleClick: true }) }}
+    <div class="govuk-button-group">
+      {{ govukButton({ text: "Confirm", preventDoubleClick: true }) }}
+
+      {{ govukButton({
+        text: "Cancel",
+        classes: "govuk-button--secondary",
+        preventDoubleClick: true,
+        href: links.cancel
+      }) }}
+    </div>
   </form>
 {% endblock %}

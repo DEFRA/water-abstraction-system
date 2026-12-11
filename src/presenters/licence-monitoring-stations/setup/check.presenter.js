@@ -51,6 +51,7 @@ function _links(sessionId) {
 
   return {
     abstractionPeriod: `${base}/abstraction-period`,
+    cancel: `${base}/cancel`,
     licenceCondition: `${base}/full-condition`,
     licenceNumber: `${base}/licence-number`,
     threshold: `${base}/threshold-and-unit`,

@@ -7,12 +7,14 @@
 import {
   setup,
   submitAbstractionPeriod,
+  submitCancel,
   submitCheck,
   submitFullCondition,
   submitLicenceNumber,
   submitStopOrReduce,
   submitThresholdAndUnit,
   viewAbstractionPeriod,
+  viewCancel,
   viewCheck,
   viewFullCondition,
   viewLicenceNumber,
@@ -152,6 +154,30 @@ export default [
       handler: submitAbstractionPeriod
     },
     path: '/licence-monitoring-stations/setup/{sessionId}/abstraction-period'
+  },
+  {
+    method: 'GET',
+    options: {
+      auth: {
+        access: {
+          scope: ['manage_gauging_station_licence_links']
+        }
+      },
+      handler: viewCancel
+    },
+    path: '/licence-monitoring-stations/setup/{sessionId}/cancel'
+  },
+  {
+    method: 'POST',
+    options: {
+      auth: {
+        access: {
+          scope: ['manage_gauging_station_licence_links']
+        }
+      },
+      handler: submitCancel
+    },
+    path: '/licence-monitoring-stations/setup/{sessionId}/cancel'
   },
   {
     method: 'GET',

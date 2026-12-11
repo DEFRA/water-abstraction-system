@@ -5,12 +5,14 @@
 
 import InitiateSessionService from '../services/licence-monitoring-stations/setup/initiate-session.service.js'
 import SubmitAbstractionPeriodService from '../services/licence-monitoring-stations/setup/submit-abstraction-period.service.js'
+import SubmitCancelService from '../services/licence-monitoring-stations/setup/submit-cancel.service.js'
 import SubmitCheckService from '../services/licence-monitoring-stations/setup/submit-check.service.js'
 import SubmitFullConditionService from '../services/licence-monitoring-stations/setup/submit-full-condition.service.js'
 import SubmitLicenceNumberService from '../services/licence-monitoring-stations/setup/submit-licence-number.service.js'
 import SubmitStopOrReduceService from '../services//licence-monitoring-stations/setup/submit-stop-or-reduce.service.js'
 import SubmitThresholdAndUnitService from '../services/licence-monitoring-stations/setup/submit-threshold-and-unit.service.js'
 import ViewAbstractionPeriodService from '../services/licence-monitoring-stations/setup/view-abstraction-period.service.js'
+import ViewCancelService from '../services/licence-monitoring-stations/setup/view-cancel.service.js'
 import ViewCheckService from '../services/licence-monitoring-stations/setup/view-check.service.js'
 import ViewFullConditionService from '../services/licence-monitoring-stations/setup/view-full-condition.service.js'
 import ViewLicenceNumberService from '../services/licence-monitoring-stations/setup/view-licence-number.service.js'
@@ -39,6 +41,14 @@ export async function submitAbstractionPeriod(request, h) {
   }
 
   return h.redirect(pageData.redirectUrl)
+}
+
+export async function submitCancel(request, h) {
+  const { sessionId } = request.params
+
+  const { redirectUrl } = await SubmitCancelService(sessionId)
+
+  return h.redirect(redirectUrl)
 }
 
 export async function submitCheck(request, h) {
@@ -124,6 +134,14 @@ export async function viewAbstractionPeriod(request, h) {
   const pageData = await ViewAbstractionPeriodService(sessionId)
 
   return h.view('licence-monitoring-stations/setup/abstraction-period.njk', pageData)
+}
+
+export async function viewCancel(request, h) {
+  const { sessionId } = request.params
+
+  const pageData = await ViewCancelService(sessionId)
+
+  return h.view(`licence-monitoring-stations/setup/cancel.njk`, pageData)
 }
 
 export async function viewCheck(request, h) {

@@ -10,12 +10,14 @@ import { postRequestOptions } from 'water-abstraction-engine/test/general.js'
 // Things we need to stub
 import * as InitiateSessionService from '../../src/services/licence-monitoring-stations/setup/initiate-session.service.js'
 import * as SubmitAbstractionPeriodService from '../../src/services/licence-monitoring-stations/setup/submit-abstraction-period.service.js'
+import * as SubmitCancelService from '../../src/services/licence-monitoring-stations/setup/submit-cancel.service.js'
 import * as SubmitCheckService from '../../src/services/licence-monitoring-stations/setup/submit-check.service.js'
 import * as SubmitFullConditionService from '../../src/services/licence-monitoring-stations/setup/submit-full-condition.service.js'
 import * as SubmitLicenceNumberService from '../../src/services/licence-monitoring-stations/setup/submit-licence-number.service.js'
 import * as SubmitStopOrReduceService from '../../src/services/licence-monitoring-stations/setup/submit-stop-or-reduce.service.js'
 import * as SubmitThresholdAndUnitService from '../../src/services/licence-monitoring-stations/setup/submit-threshold-and-unit.service.js'
 import * as ViewAbstractionPeriodService from '../../src/services/licence-monitoring-stations/setup/view-abstraction-period.service.js'
+import * as ViewCancelService from '../../src/services/licence-monitoring-stations/setup/view-cancel.service.js'
 import * as ViewCheckService from '../../src/services/licence-monitoring-stations/setup/view-check.service.js'
 import * as ViewFullConditionService from '../../src/services/licence-monitoring-stations/setup/view-full-condition.service.js'
 import * as ViewLicenceNumberService from '../../src/services/licence-monitoring-stations/setup/view-licence-number.service.js'
@@ -164,6 +166,54 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
           expect(response.payload).toContain('There is a problem')
           expect(response.payload).toContain('Enter a real start date')
           expect(response.payload).toContain('Enter a real end date')
+        })
+      })
+    })
+  })
+
+  describe('licence-monitoring-stations/setup/{sessionId}/cancel', () => {
+    const path = 'cancel'
+
+    describe('GET', () => {
+      describe('when the request succeeds', () => {
+        beforeEach(() => {
+          vi.spyOn(ViewCancelService, 'default').mockResolvedValue({
+            backLink: {
+              href: `/system/licence-monitoring-stations/setup/${sessionId}/check`,
+              text: 'Back'
+            },
+            licenceRef: '01/234',
+            pageTitle: 'You are about to cancel this tag',
+            pageTitleCaption: 'Station Label',
+            threshold: '100Ml/d',
+            type: 'Stop'
+          })
+        })
+
+        it('returns the page successfully', async () => {
+          const response = await server.inject(_getOptions(path))
+
+          expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+          expect(response.payload).toContain('You are about to cancel this tag')
+        })
+      })
+    })
+
+    describe('POST', () => {
+      describe('when the request succeeds', () => {
+        const monitoringStationId = 'bdd4aab4-0910-4641-b626-9db943d79df6'
+
+        beforeEach(() => {
+          vi.spyOn(SubmitCancelService, 'default').mockResolvedValue({
+            redirectUrl: `/system/monitoring-stations/${monitoringStationId}`
+          })
+        })
+
+        it('redirects to the "monitoring stations" page', async () => {
+          const response = await server.inject(_postOptions(path, {}))
+
+          expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
+          expect(response.headers.location).toEqual(`/system/monitoring-stations/${monitoringStationId}`)
         })
       })
     })

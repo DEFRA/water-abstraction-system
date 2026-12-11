@@ -55,6 +55,7 @@ describe('Licence Monitoring Stations - Setup - View Check Service', () => {
         licenceRef: 'LICENCE_REF',
         links: {
           abstractionPeriod: `/system/licence-monitoring-stations/setup/${session.id}/abstraction-period`,
+          cancel: `/system/licence-monitoring-stations/setup/${session.id}/cancel`,
           licenceCondition: `/system/licence-monitoring-stations/setup/${session.id}/full-condition`,
           licenceNumber: `/system/licence-monitoring-stations/setup/${session.id}/licence-number`,
           threshold: `/system/licence-monitoring-stations/setup/${session.id}/threshold-and-unit`,
