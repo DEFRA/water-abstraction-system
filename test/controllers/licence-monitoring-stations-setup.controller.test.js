@@ -491,31 +491,31 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
             `/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`
           )
         })
+      })
 
-        describe('when the request fails validation', () => {
-          beforeEach(() => {
-            pageData.error = {
-              errorList: [
-                {
-                  href: '#unit',
-                  text: 'Select which units to use'
-                }
-              ],
-              unit: {
+      describe('when the request fails validation', () => {
+        beforeEach(() => {
+          pageData.error = {
+            errorList: [
+              {
+                href: '#unit',
                 text: 'Select which units to use'
               }
+            ],
+            unit: {
+              text: 'Select which units to use'
             }
+          }
 
-            vi.spyOn(SubmitLicenceNumberService, 'default').mockResolvedValue(pageData)
-          })
+          vi.spyOn(SubmitThresholdAndUnitService, 'default').mockResolvedValue(pageData)
+        })
 
-          it('returns the page successfully with the error summary banner', async () => {
-            const response = await server.inject(_postOptions(path))
+        it('returns the page successfully with the error summary banner', async () => {
+          const response = await server.inject(_postOptions(path))
 
-            expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-            expect(response.payload).toContain('Select which units to use')
-            expect(response.payload).toContain('There is a problem')
-          })
+          expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+          expect(response.payload).toContain('Select which units to use')
+          expect(response.payload).toContain('There is a problem')
         })
       })
     })
