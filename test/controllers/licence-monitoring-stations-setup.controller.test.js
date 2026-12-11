@@ -444,14 +444,22 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
   describe('licence-monitoring-stations/setup/{sessionId}/threshold-and-unit', () => {
     const path = 'threshold-and-unit'
 
+    beforeEach(() => {
+      pageData = {
+        backLink: {
+          href: `/system/monitoring-stations/setup/${sessionId}`,
+          text: 'Back'
+        },
+        pageTitle: 'What is the licence hands-off flow or level threshold?',
+        pageTitleCaption: 'Station Label',
+        threshold: null
+      }
+    })
+
     describe('GET', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
-          vi.spyOn(ViewThresholdAndUnitService, 'default').mockResolvedValue({
-            monitoringStationLabel: 'Station Label',
-            pageTitle: 'What is the licence hands-off flow or level threshold?',
-            sessionId
-          })
+          vi.spyOn(ViewThresholdAndUnitService, 'default').mockResolvedValue(pageData)
         })
 
         it('returns the page successfully', async () => {
@@ -464,53 +472,50 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     })
 
     describe('POST', () => {
+      beforeEach(() => {
+        postOptions = postRequestOptions(`/licence-monitoring-stations/setup/${sessionId}/threshold-and-unit`, {}, [
+          'manage_gauging_station_licence_links'
+        ])
+      })
+
       describe('when the request succeeds', () => {
-        describe('and the page has not been visited previously', () => {
-          beforeEach(() => {
-            vi.spyOn(SubmitThresholdAndUnitService, 'default').mockResolvedValue({})
-          })
+        beforeEach(() => {
+          pageData = { redirectUrl: `/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce` }
 
-          it('redirects to the "stop-or-reduce" page', async () => {
-            const response = await server.inject(_postOptions(path, {}))
-
-            expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-            expect(response.headers.location).toEqual(
-              `/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`
-            )
-          })
+          vi.spyOn(SubmitThresholdAndUnitService, 'default').mockResolvedValue(pageData)
         })
 
-        describe('and the page has been visited previously', () => {
-          beforeEach(() => {
-            vi.spyOn(SubmitThresholdAndUnitService, 'default').mockResolvedValue({ checkPageVisited: true })
-          })
+        it('redirects to the "stop-or-reduce" page', async () => {
+          const response = await server.inject(_postOptions(path, {}))
 
-          it('redirects to the "check" page', async () => {
-            const response = await server.inject(_postOptions(path, {}))
-
-            expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-            expect(response.headers.location).toEqual(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
-          })
+          expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
+          expect(response.headers.location).toEqual(
+            `/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`
+          )
         })
 
-        describe('and the validation fails', () => {
+        describe('when the request fails validation', () => {
           beforeEach(() => {
-            vi.spyOn(SubmitThresholdAndUnitService, 'default').mockResolvedValue({
-              error: {
-                errorList: [{ href: '#threshold', text: 'Enter a threshold' }],
-                threshold: { message: 'Enter a threshold' }
-              },
-              monitoringStationLabel: 'Station Label',
-              pageTitle: 'What is the licence hands-off flow or level threshold?',
-              sessionId
-            })
+            pageData.error = {
+              errorList: [
+                {
+                  href: '#unit',
+                  text: 'Select which units to use'
+                }
+              ],
+              unit: {
+                text: 'Select which units to use'
+              }
+            }
+
+            vi.spyOn(SubmitLicenceNumberService, 'default').mockResolvedValue(pageData)
           })
 
           it('returns the page successfully with the error summary banner', async () => {
             const response = await server.inject(_postOptions(path))
 
             expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-            expect(response.payload).toContain('Enter a threshold')
+            expect(response.payload).toContain('Select which units to use')
             expect(response.payload).toContain('There is a problem')
           })
         })

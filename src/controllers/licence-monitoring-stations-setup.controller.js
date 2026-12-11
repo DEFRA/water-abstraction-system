@@ -121,11 +121,7 @@ export async function submitThresholdAndUnit(request, h) {
     return h.view('licence-monitoring-stations/setup/threshold-and-unit.njk', pageData)
   }
 
-  if (pageData.checkPageVisited) {
-    return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
-  }
-
-  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`)
+  return h.redirect(pageData.redirectUrl)
 }
 
 export async function viewAbstractionPeriod(request, h) {

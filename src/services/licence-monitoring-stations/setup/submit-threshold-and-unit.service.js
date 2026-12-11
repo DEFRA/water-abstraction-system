@@ -5,6 +5,7 @@
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
+import { checkUrl } from 'water-abstraction-engine/lib/check-page.lib.js'
 
 import ThresholdAndUnitPresenter from '../../../presenters/licence-monitoring-stations/setup/threshold-and-unit.presenter.js'
 import ThresholdAndUnitValidator from '../../../validators/licence-monitoring-stations/setup/threshold-and-unit.validator.js'
@@ -37,7 +38,7 @@ export default async function submitThresholdAndUnitService(sessionId, payload) 
     await _save(session, validationResult.value)
 
     return {
-      checkPageVisited: session.checkPageVisited
+      redirectUrl: checkUrl(session, `/system/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`)
     }
   }
 

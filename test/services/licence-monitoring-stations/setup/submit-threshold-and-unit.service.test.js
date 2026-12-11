@@ -56,7 +56,7 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () 
         const result = await SubmitThresholdAndUnitService(session.id, payload)
 
         expect(result).toEqual({
-          checkPageVisited: undefined
+          redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`
         })
       })
     })
@@ -86,7 +86,7 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () 
         const result = await SubmitThresholdAndUnitService(session.id, payload)
 
         expect(result).toEqual({
-          checkPageVisited: true
+          redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/check`
         })
       })
     })
