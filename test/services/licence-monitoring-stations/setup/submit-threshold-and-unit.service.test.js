@@ -105,7 +105,7 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () 
       const result = await SubmitThresholdAndUnitService(session.id, payload)
 
       expect(result).toEqual({
-        backLink: `/system/monitoring-stations/${sessionData.monitoringStationId}`,
+        backLink: { href: `/system/monitoring-stations/${sessionData.monitoringStationId}`, text: 'Back' },
         displayUnits: [
           { checked: false, hint: { text: 'megalitres per day' }, text: 'Ml/d', value: 'Ml/d' },
           { checked: false, hint: { text: 'cubic metres per second' }, text: 'm3/s', value: 'm3/s' },
@@ -131,9 +131,8 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit service', () 
             text: 'Select which units to use'
           }
         },
-        monitoringStationLabel: session.label,
         pageTitle: 'What is the licence hands-off flow or level threshold?',
-        sessionId: sessionData.id,
+        pageTitleCaption: session.label,
         threshold: null
       })
     })

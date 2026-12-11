@@ -1,6 +1,9 @@
 // Test framework
 import { beforeEach, describe, expect, it } from 'vitest'
 
+// Test helpers
+import { generateUUID } from 'water-abstraction-engine/test/generators.js'
+
 // Thing under test
 import ThresholdAndUnitPresenter from '../../../../src/presenters/licence-monitoring-stations/setup/threshold-and-unit.presenter.js'
 
@@ -9,9 +12,9 @@ describe('Licence Monitoring Station - Setup - Threshold and Unit presenter', ()
 
   beforeEach(() => {
     session = {
-      id: '56b6545a-c8e9-4ecd-95fb-927677954f22',
-      label: 'Monitoring Station Label',
-      monitoringStationId: 'e1c44f9b-51c2-4aee-a518-5509d6f05869'
+      id: generateUUID(),
+      label: 'MONITORING STATION X',
+      monitoringStationId: generateUUID()
     }
   })
 
@@ -20,7 +23,7 @@ describe('Licence Monitoring Station - Setup - Threshold and Unit presenter', ()
       const result = ThresholdAndUnitPresenter(session)
 
       expect(result).toEqual({
-        backLink: '/system/monitoring-stations/e1c44f9b-51c2-4aee-a518-5509d6f05869',
+        backLink: { href: `/system/monitoring-stations/${session.monitoringStationId}`, text: 'Back' },
         displayUnits: [
           { checked: false, hint: { text: 'megalitres per day' }, text: 'Ml/d', value: 'Ml/d' },
           { checked: false, hint: { text: 'cubic metres per second' }, text: 'm3/s', value: 'm3/s' },
@@ -35,34 +38,9 @@ describe('Licence Monitoring Station - Setup - Threshold and Unit presenter', ()
           { checked: false, hint: { text: 'gallons per day' }, text: 'gpd', value: 'gpd' },
           { checked: false, hint: { text: 'million gallons per day' }, text: 'Mgpd', value: 'Mgpd' }
         ],
-        monitoringStationLabel: 'Monitoring Station Label',
         pageTitle: 'What is the licence hands-off flow or level threshold?',
-        sessionId: '56b6545a-c8e9-4ecd-95fb-927677954f22',
+        pageTitleCaption: session.label,
         threshold: null
-      })
-    })
-  })
-
-  describe('the "backLink" property', () => {
-    describe('when the user has come from the "check" page', () => {
-      beforeEach(() => {
-        session.checkPageVisited = true
-      })
-
-      it('returns a link back to the "check" page', () => {
-        const result = ThresholdAndUnitPresenter(session)
-
-        expect(result.backLink).toEqual(
-          '/system/licence-monitoring-stations/setup/56b6545a-c8e9-4ecd-95fb-927677954f22/check'
-        )
-      })
-    })
-
-    describe('when the user has come from somewhere else', () => {
-      it('returns a link back to the "Monitoring Station" page', () => {
-        const result = ThresholdAndUnitPresenter(session)
-
-        expect(result.backLink).toEqual('/system/monitoring-stations/e1c44f9b-51c2-4aee-a518-5509d6f05869')
       })
     })
   })

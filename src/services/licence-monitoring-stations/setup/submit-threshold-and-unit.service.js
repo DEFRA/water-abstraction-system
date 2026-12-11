@@ -43,11 +43,11 @@ export default async function submitThresholdAndUnitService(sessionId, payload) 
 
   // We want the page to be re-rendered with any originally submitted threshold values (rather than the one identified
   // by the validator) hence we use payload here rather than validationResult.value
-  const formattedData = _submittedSessionData(session, payload)
+  const pageData = _submittedSessionData(session, payload)
 
   return {
     error: validationResult.error,
-    ...formattedData
+    ...pageData
   }
 }
 
