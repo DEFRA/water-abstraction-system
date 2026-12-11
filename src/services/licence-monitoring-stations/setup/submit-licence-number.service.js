@@ -37,9 +37,7 @@ export default async function submitLicenceNumberService(sessionId, payload) {
     }
   }
 
-  session.licenceRef = payload['licenceRef'] ?? null
-
-  const pageData = LicenceNumberPresenter(session)
+  const pageData = _submittedSessionData(session)
 
   return {
     error: validationResult,
@@ -67,6 +65,12 @@ async function _save(session, payload, licence, licenceRefChanged) {
   }
 
   await session.$update()
+}
+
+function _submittedSessionData(session, payload) {
+  session.licenceRef = payload['licenceRef'] ?? null
+
+  return LicenceNumberPresenter(session)
 }
 
 function _validate(payload, licence) {
