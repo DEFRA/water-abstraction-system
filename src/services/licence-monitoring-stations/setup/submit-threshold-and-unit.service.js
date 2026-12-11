@@ -4,6 +4,7 @@
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
+import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
 import ThresholdAndUnitPresenter from '../../../presenters/licence-monitoring-stations/setup/threshold-and-unit.presenter.js'
 import ThresholdAndUnitValidator from '../../../validators/licence-monitoring-stations/setup/threshold-and-unit.validator.js'
@@ -30,7 +31,7 @@ export default async function submitThresholdAndUnitService(sessionId, payload) 
 
   // Due to the way the page is structured with multiple threshold fields (one per unit), the validator handles
   // identifying which field contains the correct threshold value based on the unit selected. This is returned to us
-  // as `valdationResult.value.threshold` (whereas in the payload it is `threshold-{unit}`) and this is how we save it
+  // as `validationResult.value.threshold` (whereas in the payload it is `threshold-{unit}`) and this is how we save it
   // in the session.
   if (validationResult.value) {
     await _save(session, validationResult.value)
@@ -45,7 +46,7 @@ export default async function submitThresholdAndUnitService(sessionId, payload) 
   const formattedData = _submittedSessionData(session, payload)
 
   return {
-    error: validationResult.formattedError,
+    error: validationResult.error,
     ...formattedData
   }
 }
@@ -68,29 +69,8 @@ function _validate(payload) {
   const validation = ThresholdAndUnitValidator(payload)
 
   if (!validation.error) {
-    return { formattedError: null, value: validation.value }
+    return { error: null, value: validation.value }
   }
 
-  const formattedError = {
-    errorList: []
-  }
-
-  validation.error.details.forEach((detail) => {
-    let href
-
-    if (detail.context.key === 'threshold') {
-      href = '#threshold'
-    } else {
-      href = '#unit'
-    }
-
-    formattedError.errorList.push({
-      href,
-      text: detail.message
-    })
-
-    formattedError[detail.context.key] = { message: detail.message }
-  })
-
-  return { formattedError, value: null }
+  return { error: formatValidationResult(validation), value: null }
 }

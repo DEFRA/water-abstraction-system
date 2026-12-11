@@ -1,7 +1,7 @@
 {% extends 'layout.njk' %}
+
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
-{% from 'govuk/components/error-summary/macro.njk' import govukErrorSummary %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 
@@ -16,13 +16,6 @@
 {% endblock %}
 
 {% block content %}
-  {% if error %}
-    {{ govukErrorSummary({
-      titleText: "There is a problem",
-      errorList: error.errorList
-    }) }}
-  {% endif %}
-
   {# Main heading #}
   <h1 class="govuk-heading-l govuk-!-margin-bottom-3">
     <span class="govuk-caption-l">{{ monitoringStationLabel }}</span> {{ pageTitle }}
@@ -41,9 +34,7 @@
           },
           classes: "govuk-input--width-10",
           value: threshold if unit_item.checked else "",
-          errorMessage: {
-            text: error.threshold.message
-          } if error.threshold,
+          errorMessage: error.threshold if error.threshold,
           id: "threshold-" + unit_item.value,
           name: "threshold-" + unit_item.value
         }) }}
@@ -68,9 +59,7 @@
       label: {
         text: "Unit of measurement"
       },
-      errorMessage: {
-        text: error.unit.message
-      } if error.unit,
+      errorMessage: error.unit if error.unit,
       items: processedUnits
     }) }}
 
