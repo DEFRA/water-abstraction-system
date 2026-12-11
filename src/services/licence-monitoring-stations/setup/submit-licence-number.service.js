@@ -23,7 +23,7 @@ import LicenceNumberValidator from '../../../validators/licence-monitoring-stati
 export default async function submitLicenceNumberService(sessionId, payload) {
   const session = await FetchSessionDal(sessionId)
 
-  const licence = payload.licenceRef ? await FetchLicenceDal(payload.licenceRef) : null
+  const licence = await _fetchLicence(payload)
 
   const validationResult = _validate(payload, licence)
 
@@ -45,6 +45,16 @@ export default async function submitLicenceNumberService(sessionId, payload) {
     error: validationResult,
     ...pageData
   }
+}
+
+async function _fetchLicence(payload) {
+  const { licenceRef } = payload
+
+  if (!licenceRef) {
+    return null
+  }
+
+  return FetchLicenceDal(payload.licenceRef)
 }
 
 async function _save(session, payload, licence, licenceRefChanged) {
