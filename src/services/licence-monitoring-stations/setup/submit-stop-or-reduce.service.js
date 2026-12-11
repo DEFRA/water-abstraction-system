@@ -4,6 +4,7 @@
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
+import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
 
 import StopOrReducePresenter from '../../../presenters/licence-monitoring-stations/setup/stop-or-reduce.presenter.js'
 import StopOrReduceValidator from '../../../validators/licence-monitoring-stations/setup/stop-or-reduce.validator.js'
@@ -52,19 +53,7 @@ function _submittedSessionData(session, payload) {
 }
 
 function _validate(payload) {
-  const validation = StopOrReduceValidator(payload)
+  const validationResult = StopOrReduceValidator(payload)
 
-  if (!validation.error) {
-    return null
-  }
-
-  const { message, path } = validation.error.details[0]
-
-  const result = {
-    message,
-    reduceAtThresholdRadioElement: path[0] === 'reduceAtThreshold' ? { text: message } : null,
-    stopOrReduceRadioElement: path[0] === 'stopOrReduce' ? { text: message } : null
-  }
-
-  return result
+  return formatValidationResult(validationResult)
 }
