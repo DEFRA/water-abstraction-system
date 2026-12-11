@@ -35,7 +35,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.379.1",
     "@smithy/node-http-handler": "^4.1.1",
-    "ioredis": "^5.3.2",
+    "ioredis": "^6.1.1",
     "postcode-validator": "^3.10.5",
     "sass": "^1.64.2",
     "tar": "^8.0.3",
