@@ -67,11 +67,11 @@ function _submittedSessionData(session, payload) {
 }
 
 function _validate(payload) {
-  const validation = ThresholdAndUnitValidator(payload)
+  const validationResult = ThresholdAndUnitValidator(payload)
 
-  if (!validation.error) {
-    return { error: null, value: validation.value }
+  if (!validationResult.error) {
+    return { error: null, value: validationResult.value }
   }
 
-  return { error: formatValidationResult(validation), value: null }
+  return { error: formatValidationResult(validationResult), value: null }
 }
