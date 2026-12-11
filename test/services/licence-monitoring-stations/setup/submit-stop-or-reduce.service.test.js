@@ -105,7 +105,10 @@ describe('Licence Monitoring Stations - Setup - Stop Or Reduce service', () => {
       const result = await SubmitStopOrReduceService(session.id, payload)
 
       expect(result).toEqual({
-        backLink: `/system/licence-monitoring-stations/setup/${session.id}/threshold-and-unit`,
+        backLink: {
+          href: `/system/licence-monitoring-stations/setup/${sessionData.id}/threshold-and-unit`,
+          text: 'Back'
+        },
         error: {
           errorList: [
             {
@@ -115,10 +118,9 @@ describe('Licence Monitoring Stations - Setup - Stop Or Reduce service', () => {
           ],
           stopOrReduce: { text: 'Select if the licence holder needs to stop or reduce' }
         },
-        monitoringStationLabel: session.label,
         pageTitle: 'Does the licence holder need to stop or reduce at this threshold?',
+        pageTitleCaption: session.label,
         reduceAtThreshold: null,
-        sessionId: session.id,
         stopOrReduce: null
       })
     })
