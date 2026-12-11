@@ -361,17 +361,23 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
   describe('licence-monitoring-stations/setup/{sessionId}/stop-or-reduce', () => {
     const path = 'stop-or-reduce'
 
+    beforeEach(() => {
+      pageData = {
+        backLink: {
+          href: `/system/licence-monitoring-stations/setup/${sessionId}/threshold-and-unit`,
+          text: 'Back'
+        },
+        pageTitle: 'Does the licence holder need to stop or reduce at this threshold?',
+        pageTitleCaption: 'Station Label',
+        reduceAtThreshold: null,
+        stopOrReduce: null
+      }
+    })
+
     describe('GET', () => {
       describe('when the request succeeds', () => {
         beforeEach(() => {
-          vi.spyOn(ViewStopOrReduceService, 'default').mockResolvedValue({
-            backLink: `/system/licence-monitoring-stations/setup/${sessionId}/threshold-and-unit`,
-            monitoringStationLabel: 'Station Label',
-            pageTitle: 'Does the licence holder need to stop or reduce at this threshold?',
-            reduceAtThreshold: null,
-            sessionId,
-            stopOrReduce: null
-          })
+          vi.spyOn(ViewStopOrReduceService, 'default').mockResolvedValue(pageData)
         })
 
         it('returns the page successfully', async () => {
@@ -384,58 +390,50 @@ describe('Licence Monitoring Station - Setup - Controller', () => {
     })
 
     describe('POST', () => {
+      beforeEach(() => {
+        postOptions = postRequestOptions(`/licence-monitoring-stations/setup/${sessionId}/stop-or-reduce`, {}, [
+          'manage_gauging_station_licence_links'
+        ])
+      })
+
       describe('when the request succeeds', () => {
-        describe('and the page has not been visited previously', () => {
-          beforeEach(() => {
-            vi.spyOn(SubmitStopOrReduceService, 'default').mockResolvedValue({})
-          })
+        beforeEach(() => {
+          pageData = { redirectUrl: `/system/licence-monitoring-stations/setup/${sessionId}/licence-number` }
 
-          it('redirects to the "licence-number" page', async () => {
-            const response = await server.inject(_postOptions(path, {}))
-
-            expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-            expect(response.headers.location).toEqual(
-              `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`
-            )
-          })
+          vi.spyOn(SubmitStopOrReduceService, 'default').mockResolvedValue(pageData)
         })
 
-        describe('and the page has been visited previously', () => {
-          beforeEach(() => {
-            vi.spyOn(SubmitStopOrReduceService, 'default').mockResolvedValue({ checkPageVisited: true })
-          })
+        it('redirects the to the next page', async () => {
+          const response = await server.inject(_postOptions(path, {}))
 
-          it('redirects to the "check" page', async () => {
-            const response = await server.inject(_postOptions(path, {}))
+          expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
+          expect(response.headers.location).toEqual(
+            `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`
+          )
+        })
+      })
 
-            expect(response.statusCode).toEqual(HTTP_STATUS_FOUND)
-            expect(response.headers.location).toEqual(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
-          })
+      describe('when the request fails validation', () => {
+        beforeEach(() => {
+          pageData.error = {
+            errorList: [
+              {
+                href: '#stopOrReduce',
+                text: 'Select if the licence holder needs to stop or reduce'
+              }
+            ],
+            stopOrReduce: { text: 'Select if the licence holder needs to stop or reduce' }
+          }
+
+          vi.spyOn(SubmitStopOrReduceService, 'default').mockResolvedValue(pageData)
         })
 
-        describe('and the validation fails', () => {
-          beforeEach(() => {
-            vi.spyOn(SubmitStopOrReduceService, 'default').mockResolvedValue({
-              error: {
-                message: 'Select if the licence holder needs to stop or reduce',
-                reduceAtThresholdRadioElement: null,
-                stopOrReduceRadioElement: { text: 'Select if the licence holder needs to stop or reduce' }
-              },
-              monitoringStationLabel: 'Station Label',
-              pageTitle: 'Does the licence holder need to stop or reduce at this threshold?',
-              reduceAtThreshold: null,
-              sessionId,
-              stopOrReduce: null
-            })
-          })
+        it('returns the page successfully with the error summary banner', async () => {
+          const response = await server.inject(_postOptions(path))
 
-          it('returns the page successfully with the error summary banner', async () => {
-            const response = await server.inject(_postOptions(path))
-
-            expect(response.statusCode).toEqual(HTTP_STATUS_OK)
-            expect(response.payload).toContain('Select if the licence holder needs to stop or reduce')
-            expect(response.payload).toContain('There is a problem')
-          })
+          expect(response.statusCode).toEqual(HTTP_STATUS_OK)
+          expect(response.payload).toContain('Select if the licence holder needs to stop or reduce')
+          expect(response.payload).toContain('There is a problem')
         })
       })
     })

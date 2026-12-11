@@ -102,11 +102,7 @@ export async function submitStopOrReduce(request, h) {
     return h.view(`licence-monitoring-stations/setup/stop-or-reduce.njk`, pageData)
   }
 
-  if (pageData.checkPageVisited) {
-    return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/check`)
-  }
-
-  return h.redirect(`/system/licence-monitoring-stations/setup/${sessionId}/licence-number`)
+  return h.redirect(pageData.redirectUrl)
 }
 
 export async function submitThresholdAndUnit(request, h) {

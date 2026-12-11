@@ -56,7 +56,7 @@ describe('Licence Monitoring Stations - Setup - Stop Or Reduce service', () => {
         const result = await SubmitStopOrReduceService(session.id, payload)
 
         expect(result).toEqual({
-          checkPageVisited: undefined
+          redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/licence-number`
         })
       })
     })
@@ -86,7 +86,7 @@ describe('Licence Monitoring Stations - Setup - Stop Or Reduce service', () => {
         const result = await SubmitStopOrReduceService(session.id, payload)
 
         expect(result).toEqual({
-          checkPageVisited: true
+          redirectUrl: `/system/licence-monitoring-stations/setup/${session.id}/check`
         })
       })
     })

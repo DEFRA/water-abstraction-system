@@ -5,6 +5,7 @@
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 import { formatValidationResult } from 'water-abstraction-engine/presenters/base.presenter.js'
+import { checkUrl } from 'water-abstraction-engine/lib/check-page.lib.js'
 
 import StopOrReducePresenter from '../../../presenters/licence-monitoring-stations/setup/stop-or-reduce.presenter.js'
 import StopOrReduceValidator from '../../../validators/licence-monitoring-stations/setup/stop-or-reduce.validator.js'
@@ -26,7 +27,7 @@ export default async function submitStopOrReduceService(sessionId, payload) {
     await _save(session, payload)
 
     return {
-      checkPageVisited: session.checkPageVisited
+      redirectUrl: checkUrl(session, `/system/licence-monitoring-stations/setup/${sessionId}/licence-number`)
     }
   }
 
