@@ -51,7 +51,7 @@ test/                 # Test files mirroring src/ structure
 ## Configuration
 
 - Configuration is environment-variable driven; local config lives in `.env`
-- These values are read by the modules in `config/` using dotenv
+- These values are read by the modules in `config/` using dotenv, provided via the engine wrapper (`water-abstraction-engine/wrappers/dotenv.wrapper.js`)
 - All environment-variables are represented in `.env.example`
 - No environment variable values are to be committed
 
