@@ -1,5 +1,5 @@
 // Test framework
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // Test helpers
 import BillHelper from 'water-abstraction-engine/test/helpers/bill.helper.js'
@@ -14,7 +14,8 @@ import FetchChargeVersionBillingDataService from '../../../../src/services/licen
 
 describe('Licences - Supplementary - Fetch Charge Version Billing Data service', () => {
   describe('when passed a charge version ID', () => {
-    let bill
+    const billRunRecords = []
+
     let licence
     let preSrocChargeReference
     let preSrocChargeVersion
@@ -53,6 +54,20 @@ describe('Licences - Supplementary - Fetch Charge Version Billing Data service',
         section127Agreement: true,
         source: 'unsupported'
       })
+    })
+
+    afterAll(async () => {
+      for (const { bill, billLicence, billRun } of billRunRecords) {
+        await billLicence.$query().delete()
+        await bill.$query().delete()
+        await billRun.$query().delete()
+      }
+
+      await srocChargeReference.$query().delete()
+      await preSrocChargeReference.$query().delete()
+      await srocChargeVersion.$query().delete()
+      await preSrocChargeVersion.$query().delete()
+      await licence.$query().delete()
     })
 
     describe('and the charge version has a scheme of `alcs`', () => {
@@ -113,31 +128,26 @@ describe('Licences - Supplementary - Fetch Charge Version Billing Data service',
       })
 
       describe('when the licence has been included in multiple sroc bill runs', () => {
-        let srocAnnualBillRun
-        let srocSupplementaryBillRun
-
         beforeAll(async () => {
           // Add an annual sroc bill run
-          srocAnnualBillRun = await BillRunHelper.add({
-            batchType: 'annual',
-            scheme: 'sroc',
-            status: 'sent',
-            toFinancialYearEnding: '2025'
-          })
-
-          bill = await BillHelper.add({ billRunId: srocAnnualBillRun.id })
-          await BillLicenceHelper.add({ billId: bill.id, licenceId: licence.id })
+          billRunRecords.push(
+            await _addBillRun(licence, {
+              batchType: 'annual',
+              scheme: 'sroc',
+              status: 'sent',
+              toFinancialYearEnding: '2025'
+            })
+          )
 
           // Add a sroc supplementary bill run
-          srocSupplementaryBillRun = await BillRunHelper.add({
-            batchType: 'supplementary',
-            scheme: 'sroc',
-            status: 'review',
-            toFinancialYearEnding: '2024'
-          })
-
-          bill = await BillHelper.add({ billRunId: srocSupplementaryBillRun.id })
-          await BillLicenceHelper.add({ billId: bill.id, licenceId: licence.id })
+          billRunRecords.push(
+            await _addBillRun(licence, {
+              batchType: 'supplementary',
+              scheme: 'sroc',
+              status: 'review',
+              toFinancialYearEnding: '2024'
+            })
+          )
         })
 
         it('fetches the bill runs in ascending order', async () => {
@@ -146,13 +156,13 @@ describe('Licences - Supplementary - Fetch Charge Version Billing Data service',
           expect(result.srocBillRuns).toEqual([
             {
               batchType: 'supplementary',
-              regionId: srocSupplementaryBillRun.regionId,
+              regionId: licence.regionId,
               scheme: 'sroc',
               toFinancialYearEnding: 2024
             },
             {
               batchType: 'annual',
-              regionId: srocAnnualBillRun.regionId,
+              regionId: licence.regionId,
               scheme: 'sroc',
               toFinancialYearEnding: 2025
             }
@@ -162,16 +172,15 @@ describe('Licences - Supplementary - Fetch Charge Version Billing Data service',
 
       describe('when the licence has been included in a pre sroc bill run', () => {
         beforeAll(async () => {
-          // Add a pre sroc supplementary bill run
-          const preSrocAnnualBillRun = await BillRunHelper.add({
-            batchType: 'annual',
-            scheme: 'alcs',
-            status: 'sent',
-            toFinancialYearEnding: '2021'
-          })
-
-          bill = await BillHelper.add({ billRunId: preSrocAnnualBillRun.id })
-          await BillLicenceHelper.add({ billId: bill.id, licenceId: licence.id })
+          // Add a pre sroc annual bill run
+          billRunRecords.push(
+            await _addBillRun(licence, {
+              batchType: 'annual',
+              scheme: 'alcs',
+              status: 'sent',
+              toFinancialYearEnding: '2021'
+            })
+          )
         })
 
         it('fetches only the sroc bill runs', async () => {
@@ -185,16 +194,15 @@ describe('Licences - Supplementary - Fetch Charge Version Billing Data service',
 
       describe('when the licence has been included in a sroc bill run for financial year end 2023', () => {
         beforeAll(async () => {
-          // Add a sroc supplementary bill run
-          const preSrocAnnualBillRun = await BillRunHelper.add({
-            batchType: 'annual',
-            scheme: 'sroc',
-            status: 'sent',
-            toFinancialYearEnding: '2023'
-          })
-
-          bill = await BillHelper.add({ billRunId: preSrocAnnualBillRun.id })
-          await BillLicenceHelper.add({ billId: bill.id, licenceId: licence.id })
+          // Add a sroc annual bill run
+          billRunRecords.push(
+            await _addBillRun(licence, {
+              batchType: 'annual',
+              scheme: 'sroc',
+              status: 'sent',
+              toFinancialYearEnding: '2023'
+            })
+          )
         })
 
         it('fetches only the bill runs that have a financial year end >= to the charge version start date', async () => {
@@ -207,52 +215,55 @@ describe('Licences - Supplementary - Fetch Charge Version Billing Data service',
       })
 
       describe('when the licence has been in an errored bill run', () => {
-        let reviewBillRun
-
         beforeAll(async () => {
-          // Add a errored bill run
-          const erroredBillRun = await BillRunHelper.add({
-            batchType: 'annual',
-            scheme: 'sroc',
-            status: 'errored',
-            toFinancialYearEnding: '2024'
-          })
-
-          bill = await BillHelper.add({ billRunId: erroredBillRun.id })
-          await BillLicenceHelper.add({ billId: bill.id, licenceId: licence.id })
+          // Add an errored bill run
+          billRunRecords.push(
+            await _addBillRun(licence, {
+              batchType: 'annual',
+              scheme: 'sroc',
+              status: 'errored',
+              toFinancialYearEnding: '2024'
+            })
+          )
 
           // Add a cancelled bill run
-          const cancelledBillRun = await BillRunHelper.add({
-            batchType: 'annual',
-            scheme: 'sroc',
-            status: 'cancelled',
-            toFinancialYearEnding: '2025'
-          })
-
-          bill = await BillHelper.add({ billRunId: cancelledBillRun.id })
-          await BillLicenceHelper.add({ billId: bill.id, licenceId: licence.id })
+          billRunRecords.push(
+            await _addBillRun(licence, {
+              batchType: 'annual',
+              scheme: 'sroc',
+              status: 'cancelled',
+              toFinancialYearEnding: '2026'
+            })
+          )
 
           // Add a review bill run
-          reviewBillRun = await BillRunHelper.add({
-            batchType: 'annual',
-            scheme: 'sroc',
-            status: 'review',
-            toFinancialYearEnding: '2025'
-          })
-
-          bill = await BillHelper.add({ billRunId: reviewBillRun.id })
-          await BillLicenceHelper.add({ billId: bill.id, licenceId: licence.id })
+          billRunRecords.push(
+            await _addBillRun(licence, {
+              batchType: 'two_part_tariff',
+              scheme: 'sroc',
+              status: 'review',
+              toFinancialYearEnding: '2025'
+            })
+          )
         })
 
-        it('only fetches bills run with a status of sent, ready or review', async () => {
+        it('only fetches bill runs with a status of sent, ready or review', async () => {
           const result = await FetchChargeVersionBillingDataService(srocChargeVersion.id)
 
           expect(result.srocBillRuns).toHaveLength(3)
           expect(result.srocBillRuns[0].toFinancialYearEnding).toEqual(2024)
           expect(result.srocBillRuns[1].toFinancialYearEnding).toEqual(2025)
-          expect(result.srocBillRuns[1].toFinancialYearEnding).toEqual(2025)
+          expect(result.srocBillRuns[2].toFinancialYearEnding).toEqual(2025)
         })
       })
     })
   })
 })
+
+async function _addBillRun(licence, data) {
+  const billRun = await BillRunHelper.add({ regionId: licence.regionId, ...data })
+  const bill = await BillHelper.add({ billRunId: billRun.id })
+  const billLicence = await BillLicenceHelper.add({ billId: bill.id, licenceId: licence.id })
+
+  return { bill, billLicence, billRun }
+}
