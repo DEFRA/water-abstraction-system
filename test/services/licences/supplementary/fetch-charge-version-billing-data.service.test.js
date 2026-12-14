@@ -179,7 +179,7 @@ describe('Licences - Supplementary - Fetch Charge Version Billing Data service',
 
       describe('when the licence has been included in a pre sroc bill run', () => {
         beforeAll(async () => {
-          // Add a pre sroc supplementary bill run
+          // Add a pre sroc annual bill run
           await _addBillRun({
             batchType: 'annual',
             scheme: 'alcs',
@@ -199,7 +199,7 @@ describe('Licences - Supplementary - Fetch Charge Version Billing Data service',
 
       describe('when the licence has been included in a sroc bill run for financial year end 2023', () => {
         beforeAll(async () => {
-          // Add a sroc supplementary bill run
+          // Add a sroc annual bill run
           await _addBillRun({
             batchType: 'annual',
             scheme: 'sroc',
@@ -219,7 +219,7 @@ describe('Licences - Supplementary - Fetch Charge Version Billing Data service',
 
       describe('when the licence has been in an errored bill run', () => {
         beforeAll(async () => {
-          // Add a errored bill run
+          // Add an errored bill run
           await _addBillRun({
             batchType: 'annual',
             scheme: 'sroc',
@@ -244,7 +244,7 @@ describe('Licences - Supplementary - Fetch Charge Version Billing Data service',
           })
         })
 
-        it('only fetches bills run with a status of sent, ready or review', async () => {
+        it('only fetches bill runs with a status of sent, ready or review', async () => {
           const result = await FetchChargeVersionBillingDataService(srocChargeVersion.id)
 
           expect(result.srocBillRuns).toHaveLength(3)
