@@ -232,7 +232,7 @@ describe('Licences - Supplementary - Fetch Charge Version Billing Data service',
             batchType: 'annual',
             scheme: 'sroc',
             status: 'cancelled',
-            toFinancialYearEnding: '2025'
+            toFinancialYearEnding: '2026'
           })
 
           // Add a review bill run
