@@ -13,14 +13,13 @@ import { thresholdUnits } from 'water-abstraction-engine/lib/static-lookups.lib.
  * @returns {object} page data needed by the view template
  */
 export default function thresholdAndUnitPresenter(session) {
-  const { id: sessionId, label, unit: sessionUnit, threshold } = session
+  const { label, unit: sessionUnit, threshold } = session
 
   return {
     backLink: _backLink(session),
     displayUnits: _units(sessionUnit),
-    monitoringStationLabel: label,
     pageTitle: 'What is the licence hands-off flow or level threshold?',
-    sessionId,
+    pageTitleCaption: label,
     threshold: threshold ?? null
   }
 }
@@ -29,10 +28,13 @@ function _backLink(session) {
   const { checkPageVisited, id, monitoringStationId } = session
 
   if (checkPageVisited) {
-    return `/system/licence-monitoring-stations/setup/${id}/check`
+    return {
+      href: `/system/licence-monitoring-stations/setup/${id}/check`,
+      text: 'Back'
+    }
   }
 
-  return `/system/monitoring-stations/${monitoringStationId}`
+  return { href: `/system/monitoring-stations/${monitoringStationId}`, text: 'Back' }
 }
 
 function _units(sessionUnit) {

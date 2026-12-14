@@ -13,13 +13,14 @@ import SubmitRemoveService from '../../../src/services/licence-monitoring-statio
 
 describe('Licence Monitoring Stations - Submit Remove service', () => {
   let licenceMonitoringStationId
-  let licenceRef
+  let payload
   let removeTagDalStub
   let yarStub
 
   beforeEach(() => {
     licenceMonitoringStationId = generateUUID()
-    licenceRef = generateLicenceRef()
+
+    payload = { licenceRef: generateLicenceRef() }
 
     removeTagDalStub = vi.spyOn(RemoveTagDal, 'default').mockResolvedValue()
 
@@ -32,18 +33,18 @@ describe('Licence Monitoring Stations - Submit Remove service', () => {
 
   describe('when a user submits the licence monitoring station to be removed', () => {
     it('calls the "RemoveTagDal" to soft delete the licence monitoring station', async () => {
-      await SubmitRemoveService(licenceMonitoringStationId, licenceRef, yarStub)
+      await SubmitRemoveService(licenceMonitoringStationId, payload, yarStub)
 
       expect(removeTagDalStub).toHaveBeenCalledExactlyOnceWith(licenceMonitoringStationId)
     })
 
     it('sets the notification message title to "Updated" and the text to "Tag removed for [licence ref]"', async () => {
-      await SubmitRemoveService(licenceMonitoringStationId, licenceRef, yarStub)
+      await SubmitRemoveService(licenceMonitoringStationId, payload, yarStub)
 
       const [flashType, notification] = yarStub.flash.mock.calls[0]
 
       expect(flashType).toEqual('notification')
-      expect(notification).toEqual({ text: `Tag removed for ${licenceRef}`, titleText: 'Updated' })
+      expect(notification).toEqual({ text: `Tag removed for ${payload.licenceRef}`, titleText: 'Updated' })
     })
   })
 })

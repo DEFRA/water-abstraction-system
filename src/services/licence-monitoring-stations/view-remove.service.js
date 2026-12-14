@@ -1,7 +1,7 @@
 /**
  * Orchestrates fetching and presenting the data for
  * `/licence-monitoring-stations/{licenceMonitoringStationId}/remove` page
- * @module RemoveService
+ * @module ViewRemoveService
  */
 
 import FetchLicenceMonitoringStationDal from '../../dal/licence-monitoring-stations/fetch-licence-monitoring-station.dal.js'
@@ -17,7 +17,7 @@ import RemovePresenter from '../../presenters/licence-monitoring-stations/remove
  *
  * @returns {Promise<object>} The view data for the remove licence tag page
  */
-export default async function removeService(licenceMonitoringStationId) {
+export default async function viewRemoveService(licenceMonitoringStationId) {
   const licenceMonitoringStation = await FetchLicenceMonitoringStationDal(licenceMonitoringStationId)
 
   const formattedData = RemovePresenter(licenceMonitoringStation)

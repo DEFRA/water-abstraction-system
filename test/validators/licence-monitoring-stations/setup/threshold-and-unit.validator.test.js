@@ -84,7 +84,6 @@ describe('Licence Monitoring Stations - Setup - Threshold and Unit validator', (
 
       expect(result.error).toBeDefined()
       expect(result.error.details[0].message).toEqual('Select which units to use')
-      expect(result.error.details[1].message).toEqual('Enter a threshold')
     })
   })
 

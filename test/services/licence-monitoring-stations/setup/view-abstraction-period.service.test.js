@@ -8,9 +8,9 @@ import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.j
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 // Thing under test
-import AbstractionPeriodService from '../../../../src/services/licence-monitoring-stations/setup/abstraction-period.service.js'
+import ViewAbstractionPeriodService from '../../../../src/services/licence-monitoring-stations/setup/view-abstraction-period.service.js'
 
-describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () => {
+describe('Licence Monitoring Stations - Setup - View Abstraction Period Service', () => {
   let session
   let sessionData
 
@@ -35,7 +35,7 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
 
   describe('when called', () => {
     it('returns page data for the view', async () => {
-      const result = await AbstractionPeriodService(session.id)
+      const result = await ViewAbstractionPeriodService(session.id)
 
       expect(result).toEqual({
         abstractionPeriodEndDay: '3',
@@ -46,8 +46,8 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Service', () 
           href: `/system/licence-monitoring-stations/setup/${session.id}/full-condition`,
           text: 'Back'
         },
-        monitoringStationLabel: 'FRENCHAY',
-        pageTitle: 'Enter an abstraction period for licence 01/115'
+        pageTitle: 'Enter an abstraction period for licence 01/115',
+        pageTitleCaption: 'FRENCHAY'
       })
     })
   })

@@ -39,8 +39,8 @@ export default function checkPresenter(session) {
     condition: conditionDisplayText,
     licenceRef,
     links: _links(session.id),
-    monitoringStationLabel: label,
     pageTitle: 'Check the restriction details',
+    pageTitleCaption: label,
     threshold: formatValueUnit(threshold, unit),
     type: _type(stopOrReduce, reduceAtThreshold)
   }
@@ -51,6 +51,7 @@ function _links(sessionId) {
 
   return {
     abstractionPeriod: `${base}/abstraction-period`,
+    cancel: `${base}/cancel`,
     licenceCondition: `${base}/full-condition`,
     licenceNumber: `${base}/licence-number`,
     threshold: `${base}/threshold-and-unit`,

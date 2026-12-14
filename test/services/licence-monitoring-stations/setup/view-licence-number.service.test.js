@@ -3,22 +3,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
 import SessionModelStub from 'water-abstraction-engine/test/stubs/session.stub.js'
+import { generateUUID } from 'water-abstraction-engine/test/generators.js'
 
 // Things we need to stub
 import * as FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 // Thing under test
-import LicenceNumberService from '../../../../src/services/licence-monitoring-stations/setup/licence-number.service.js'
+import ViewLicenceNumberService from '../../../../src/services/licence-monitoring-stations/setup/view-licence-number.service.js'
 
-describe('Licence Monitoring Stations - Setup - Licence Number Service', () => {
+describe('Licence Monitoring Stations - Setup - View Licence Number Service', () => {
   let session
   let sessionData
 
   beforeEach(() => {
     sessionData = {
       checkPageVisited: false,
-      label: 'MONITORING_STATION_LABEL',
-      licenceRef: 'LICENCE_REF'
+      id: generateUUID(),
+      label: 'MONITORING STATION X',
+      licenceRef: undefined
     }
 
     session = SessionModelStub(sessionData)
@@ -32,13 +34,16 @@ describe('Licence Monitoring Stations - Setup - Licence Number Service', () => {
 
   describe('when called', () => {
     it('returns page data for the view', async () => {
-      const result = await LicenceNumberService(session.id)
+      const result = await ViewLicenceNumberService(session.id)
 
       expect(result).toEqual({
-        backLink: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`,
-        licenceRef: 'LICENCE_REF',
-        monitoringStationLabel: 'MONITORING_STATION_LABEL',
-        pageTitle: 'Enter the licence number this threshold applies to'
+        backLink: {
+          href: `/system/licence-monitoring-stations/setup/${session.id}/stop-or-reduce`,
+          text: 'Back'
+        },
+        licenceRef: sessionData.licenceRef,
+        pageTitle: 'Enter the licence number this threshold applies to',
+        pageTitleCaption: session.label
       })
     })
   })

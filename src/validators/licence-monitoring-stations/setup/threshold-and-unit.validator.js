@@ -52,5 +52,5 @@ export default function thresholdAndUnitValidator(payload) {
     unit: payload.unit
   }
 
-  return schema.validate(dataToValidate, { abortEarly: false })
+  return schema.validate(dataToValidate, { abortEarly: true })
 }

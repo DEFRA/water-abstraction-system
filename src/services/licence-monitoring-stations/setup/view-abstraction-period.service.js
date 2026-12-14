@@ -1,7 +1,7 @@
 /**
  * Orchestrates fetching and presenting the data for `/licence-monitoring-stations/setup/{sessionId}/abstraction-period`
  *
- * @module AbstractionPeriodService
+ * @module ViewAbstractionPeriodService
  */
 
 import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
@@ -15,7 +15,7 @@ import AbstractionPeriodPresenter from '../../../presenters/licence-monitoring-s
  *
  * @returns {Promise<object>} - The data formatted for the view template
  */
-export default async function abstractionPeriodService(sessionId) {
+export default async function viewAbstractionPeriodService(sessionId) {
   const session = await FetchSessionDal(sessionId)
 
   const pageData = AbstractionPeriodPresenter(session)

@@ -26,9 +26,12 @@ export default function fullConditionPresenter(session, conditions) {
       : `Select the full condition for licence ${licenceRef}`
 
   return {
-    backLink: checkUrl(session, `/system/licence-monitoring-stations/setup/${session.id}/licence-number`),
-    monitoringStationLabel: label,
+    backLink: {
+      href: checkUrl(session, `/system/licence-monitoring-stations/setup/${session.id}/licence-number`),
+      text: 'Back'
+    },
     pageTitle,
+    pageTitleCaption: label,
     radioButtons
   }
 }

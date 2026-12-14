@@ -28,8 +28,8 @@ describe('Licence Monitoring Stations - Setup - Abstraction Period Presenter', (
         abstractionPeriodEndMonth: '4',
         abstractionPeriodStartDay: '1',
         abstractionPeriodStartMonth: '3',
-        monitoringStationLabel: 'LABEL',
-        pageTitle: 'Enter an abstraction period for licence LICENCE_REF'
+        pageTitle: 'Enter an abstraction period for licence LICENCE_REF',
+        pageTitleCaption: 'LABEL'
       })
     })
 

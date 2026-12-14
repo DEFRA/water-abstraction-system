@@ -42,9 +42,10 @@ describe('Licence Monitoring Stations - Setup - Full Condition Presenter', () =>
       it('returns the back link to the check page', () => {
         const result = FullConditionPresenter(session, conditions)
 
-        expect(result.backLink).toEqual(
-          '/system/licence-monitoring-stations/setup/2a1f9931-6821-4441-96f3-b8c0e4847515/check'
-        )
+        expect(result.backLink).toEqual({
+          href: '/system/licence-monitoring-stations/setup/2a1f9931-6821-4441-96f3-b8c0e4847515/check',
+          text: 'Back'
+        })
       })
     })
 
@@ -56,18 +57,19 @@ describe('Licence Monitoring Stations - Setup - Full Condition Presenter', () =>
       it('returns the back link to the licence number page', () => {
         const result = FullConditionPresenter(session, conditions)
 
-        expect(result.backLink).toEqual(
-          '/system/licence-monitoring-stations/setup/2a1f9931-6821-4441-96f3-b8c0e4847515/licence-number'
-        )
+        expect(result.backLink).toEqual({
+          href: '/system/licence-monitoring-stations/setup/2a1f9931-6821-4441-96f3-b8c0e4847515/licence-number',
+          text: 'Back'
+        })
       })
     })
 
     describe('when there are conditions', () => {
-      it('returns the correct page title and monitoring station label', () => {
+      it('returns the correct page title and caption', () => {
         const result = FullConditionPresenter(session, conditions)
 
         expect(result.pageTitle).toEqual('Select the full condition for licence LIC/001')
-        expect(result.monitoringStationLabel).toEqual('My Test Station')
+        expect(result.pageTitleCaption).toEqual('My Test Station')
       })
 
       it('formats a list of conditions into radio buttons', () => {
@@ -158,11 +160,11 @@ describe('Licence Monitoring Stations - Setup - Full Condition Presenter', () =>
         conditions = []
       })
 
-      it('returns the correct page title and monitoring station label', () => {
+      it('returns the correct page title and caption', () => {
         const result = FullConditionPresenter(session, conditions)
 
         expect(result.pageTitle).toEqual('There are no flow or level cessation conditions for licence LIC/001')
-        expect(result.monitoringStationLabel).toEqual('My Test Station')
+        expect(result.pageTitleCaption).toEqual('My Test Station')
       })
 
       it('returns no radio buttons', () => {

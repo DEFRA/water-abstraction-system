@@ -14,10 +14,12 @@ import RemoveTagDal from '../../dal/licence-monitoring-stations/remove-tag.dal.j
  * via the "Remove tag" button.
  *
  * @param {string} licenceMonitoringStationId - The UUID for the licence monitoring station record
- * @param {string} licenceRef - The reference of the licence
+ * @param {object} payload - The submitted form data
  * @param {object} yar - The Hapi `request.yar` session manager passed on by the controller
  */
-export default async function submitRemoveService(licenceMonitoringStationId, licenceRef, yar) {
+export default async function submitRemoveService(licenceMonitoringStationId, payload, yar) {
+  const { licenceRef } = payload
+
   await RemoveTagDal(licenceMonitoringStationId)
 
   flashNotification(yar, 'Updated', `Tag removed for ${licenceRef}`)
