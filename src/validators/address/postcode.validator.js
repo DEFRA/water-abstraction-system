@@ -5,7 +5,7 @@
  */
 
 import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
-import { postcodeValidator } from 'postcode-validator'
+import postcodeValidator from 'water-abstraction-engine/wrappers/postcode-validator.wrapper.js'
 
 /**
  * Validates data submitted for the `address/{sessionId}/postcode` page
