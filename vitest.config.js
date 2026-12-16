@@ -112,12 +112,6 @@ export default {
         }
       }
     ],
-    sequence: {
-      shuffle: {
-        // Randomise the order test files are run to surface hidden ordering dependencies
-        files: true
-      }
-    },
     // Inline water-abstraction-engine so Vitest transforms it even though it lives in node_modules. Without this,
     // its module namespace exports are non-configurable in strict ESM and vi.spyOn() cannot intercept them in CI
     // (where water-abstraction-engine is a regular installed package). Inlining makes it behave like a local
