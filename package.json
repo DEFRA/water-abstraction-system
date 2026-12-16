@@ -41,19 +41,19 @@
     "water-abstraction-engine": "github:DEFRA/water-abstraction-engine#main"
   },
   "devDependencies": {
-    "@faker-js/faker": "10.6.0",
+    "@faker-js/faker": "^10.6.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-import-x": "4.17.1",
+    "eslint-plugin-import-x": "^4.17.1",
     "eslint-plugin-jsdoc": "^65.7.5",
     "eslint-plugin-prettier": "^5.5.6",
-    "jsdoc": "~4.0.5",
+    "jsdoc": "^4.0.5",
     "mock-fs": "^5.2.0",
     "neostandard": "^0.14.2",
     "nock": "^15.0.7",
     "pino-pretty": "^13.1.1",
-    "prettier": "3.9.6",
+    "prettier": "^3.9.6",
     "vitest": "^5.1.2"
   },
   "allowScripts": {
