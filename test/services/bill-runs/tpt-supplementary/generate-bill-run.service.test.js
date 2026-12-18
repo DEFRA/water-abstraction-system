@@ -2,10 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
+import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import BillRunError from '../../../../src/errors/bill-run.error.js'
 
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import GlobalNotifierStub from 'water-abstraction-engine/test/stubs/global-notifier.stub.js'
 import * as ChargingModuleGenerateRequest from '../../../../src/requests/charging-module/generate-bill-run.request.js'
 import * as ErrorBillRunDal from '../../../../src/dal/bill-runs/error-bill-run.dal.js'
@@ -13,6 +13,7 @@ import * as FetchBillingAccountsDal from '../../../../src/dal/bill-runs/tpt-supp
 import * as LegacyRefreshBillRunRequest from '../../../../src/requests/legacy/refresh-bill-run.request.js'
 import * as ProcessBillingPeriodService from '../../../../src/services/bill-runs/tpt-supplementary/process-billing-period.service.js'
 import * as UnflagUnbilledSupplementaryLicencesDal from '../../../../src/dal/bill-runs/unflag-unbilled-supplementary-licences.dal.js'
+import * as UpdateStatusDal from '../../../../src/dal/bill-runs/update-status.dal.js'
 
 // Thing under test
 import GenerateBillRunService from '../../../../src/services/bill-runs/tpt-supplementary/generate-bill-run.service.js'
@@ -26,16 +27,11 @@ describe('Bill Runs - TPT Supplementary - Generate Bill Run service', () => {
     toFinancialYearEnding: 2023
   }
 
-  let billRunPatchStub
   let notifierStub
+  let updateStatusDalStub
 
   beforeEach(async () => {
-    billRunPatchStub = vi.fn().mockResolvedValue()
-
-    vi.spyOn(BillRunModel, 'query').mockReturnValue({
-      findById: vi.fn().mockReturnThis(),
-      patch: billRunPatchStub
-    })
+    updateStatusDalStub = vi.spyOn(UpdateStatusDal, 'default').mockResolvedValue()
 
     // BaseRequest depends on the GlobalNotifier to have been set. This happens in the GlobalNotifierPlugin
     // when the app starts up and the plugin is registered. As we're not creating an instance of Hapi server in this
@@ -67,8 +63,8 @@ describe('Bill Runs - TPT Supplementary - Generate Bill Run service', () => {
       it('sets the bill run status to "empty"', async () => {
         await GenerateBillRunService(billRun)
 
-        expect(billRunPatchStub).toHaveBeenCalledOnce()
-        expect(billRunPatchStub.mock.calls[0][0]).toMatchObject({ status: 'empty' })
+        expect(updateStatusDalStub).toHaveBeenCalledOnce()
+        expect(updateStatusDalStub).toHaveBeenCalledWith(billRun.id, 'empty')
       })
 
       it('triggers the "unflag unbilled supplementary licences" service', async () => {
