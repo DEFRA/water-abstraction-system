@@ -12,7 +12,7 @@ import {
 
 import BillRunError from '../../../errors/bill-run.error.js'
 import ErrorBillRunDal from '../../../dal/bill-runs/error-bill-run.dal.js'
-import FetchBillingAccountsService from './fetch-billing-accounts.service.js'
+import FetchBillingAccountsDal from '../../../dal/bill-runs/tpt-supplementary/fetch-billing-accounts.dal.js'
 import GenerateBillRunRequest from '../../../requests/charging-module/generate-bill-run.request.js'
 import ProcessBillingPeriodService from './process-billing-period.service.js'
 import RefreshBillRunRequest from '../../../requests/legacy/refresh-bill-run.request.js'
@@ -80,7 +80,7 @@ function _billingPeriod(billRun) {
 
 async function _fetchBillingAccounts(billRunId, billingPeriod) {
   try {
-    return await FetchBillingAccountsService(billRunId, billingPeriod)
+    return await FetchBillingAccountsDal(billRunId, billingPeriod)
   } catch (error) {
     // We know we're saying we failed to process charge versions. But we're stuck with the legacy error codes and this
     // is the closest one related to what stage we're at in the process
