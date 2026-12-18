@@ -3,11 +3,11 @@
  * @module ProcessBillRunService
  */
 
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import { calculateAndLogTimeTaken, currentTimeInNanoseconds } from 'water-abstraction-engine/lib/general.lib.js'
 
 import ErrorBillRunDal from '../../../dal/bill-runs/error-bill-run.dal.js'
 import MatchAndAllocateService from '../match/match-and-allocate.service.js'
+import UpdateStatusDal from '../../../dal/bill-runs/update-status.dal.js'
 
 /**
  * Matches and allocates licences to returns for a two-part tariff bill run
@@ -32,7 +32,7 @@ export default async function processBillRunService(billRun, billingPeriods) {
   try {
     const startTime = currentTimeInNanoseconds()
 
-    await _updateStatus(billRunId, 'processing')
+    await UpdateStatusDal(billRunId, 'processing')
 
     const populated = await MatchAndAllocateService(billRun, billingPeriod)
 
@@ -55,9 +55,5 @@ async function _setBillRunStatus(billRunId, populated) {
   }
 
   // Update the bill run's status
-  return _updateStatus(billRunId, status)
-}
-
-async function _updateStatus(billRunId, status) {
-  return BillRunModel.query().findById(billRunId).patch({ status })
+  return UpdateStatusDal(billRunId, status)
 }
