@@ -2,16 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
+import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import RegionHelper from 'water-abstraction-engine/test/helpers/region.helper.js'
+import BillRunError from '../../../../src/errors/bill-run.error.js'
 import TwoPartTariffFixture from '../../../support/fixtures/two-part-tariff.fixture.js'
 
 // Things we need to stub
-import BillLicenceModel from 'water-abstraction-engine/models/bill-licence.model.js'
-import BillModel from 'water-abstraction-engine/models/bill.model.js'
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
-import TransactionModel from 'water-abstraction-engine/models/transaction.model.js'
-import BillRunError from '../../../../src/errors/bill-run.error.js'
 import * as GenerateTwoPartTariffTransactionService from '../../../../src/services/bill-runs/generate-two-part-tariff-transaction.service.js'
+import * as PersistBillDataDal from '../../../../src/dal/bill-runs/persist-bill-data.dal.js'
 import * as SendTransactionsService from '../../../../src/services/bill-runs/send-transactions.service.js'
 
 // Thing under test
@@ -23,13 +21,11 @@ describe('Bill Runs - Two-part Tariff - Process Billing Period service', () => {
     startDate: new Date('2022-04-01')
   }
 
-  let billInsertStub
-  let billLicenceInsertStub
   let billRun
   let billingAccount
   let licence
+  let persistBillDataDalStub
   let region
-  let transactionInsertStub
 
   beforeEach(async () => {
     region = RegionHelper.select()
@@ -37,13 +33,7 @@ describe('Bill Runs - Two-part Tariff - Process Billing Period service', () => {
     billingAccount = TwoPartTariffFixture.billingAccount()
     licence = TwoPartTariffFixture.licence(region)
 
-    billInsertStub = vi.fn()
-    billLicenceInsertStub = vi.fn()
-    transactionInsertStub = vi.fn()
-
-    vi.spyOn(BillModel, 'query').mockReturnValue({ insert: billInsertStub })
-    vi.spyOn(BillLicenceModel, 'query').mockReturnValue({ insert: billLicenceInsertStub })
-    vi.spyOn(TransactionModel, 'query').mockReturnValue({ insert: transactionInsertStub })
+    persistBillDataDalStub = vi.spyOn(PersistBillDataDal, 'default').mockResolvedValue(true)
     vi.spyOn(SendTransactionsService, 'default').mockResolvedValue()
   })
 
@@ -99,11 +89,12 @@ describe('Bill Runs - Two-part Tariff - Process Billing Period service', () => {
 
           expect(result).toBe(true)
 
-          // NOTE: We pass a single bill per billing account when persisting
-          const billInsertArgs = billInsertStub.mock.calls[0]
+          expect(persistBillDataDalStub).toHaveBeenCalledOnce()
 
-          expect(billInsertStub).toHaveBeenCalledOnce()
-          expect(billInsertArgs[0]).toMatchObject({
+          const [bill, billLicences, transactions] = persistBillDataDalStub.mock.calls[0]
+
+          // NOTE: We pass a single bill per billing account when persisting
+          expect(bill).toMatchObject({
             accountNumber: billingAccount.accountNumber,
             address: {}, // Address is set to an empty object for SROC billing invoices
             billingAccountId: billingAccount.id,
@@ -113,25 +104,19 @@ describe('Bill Runs - Two-part Tariff - Process Billing Period service', () => {
           })
 
           // NOTE: A bill may have multiple bill licences, so we always pass them as an array
-          const billLicenceInsertArgs = billLicenceInsertStub.mock.calls[0]
-
-          expect(billLicenceInsertStub).toHaveBeenCalledOnce()
-          expect(billLicenceInsertArgs[0]).toHaveLength(1)
-          expect(billLicenceInsertArgs[0][0]).toMatchObject({
-            billId: billInsertArgs[0].id,
+          expect(billLicences).toHaveLength(1)
+          expect(billLicences[0]).toMatchObject({
+            billId: bill.id,
             licenceId: licence.id,
             licenceRef: licence.licenceRef
           })
 
           // NOTE: And for performance reasons, we pass _all_ transactions for all bill licences at once
-          const transactionInsertArgs = transactionInsertStub.mock.calls[0]
-
-          expect(transactionInsertStub).toHaveBeenCalledOnce()
-          expect(transactionInsertArgs[0]).toHaveLength(2)
+          expect(transactions).toHaveLength(2)
 
           // We just check that on of the transactions being persisted is linked to the records we expect
-          expect(transactionInsertArgs[0][0].billLicenceId).toEqual(billLicenceInsertArgs[0][0].id)
-          expect(transactionInsertArgs[0][0].externalId).toEqual('7e752fa6-a19c-4779-b28c-6e536f028795')
+          expect(transactions[0].billLicenceId).toEqual(billLicences[0].id)
+          expect(transactions[0].externalId).toEqual('7e752fa6-a19c-4779-b28c-6e536f028795')
         })
       })
 
@@ -159,11 +144,12 @@ describe('Bill Runs - Two-part Tariff - Process Billing Period service', () => {
 
           expect(result).toBe(true)
 
-          // NOTE: We pass a single bill per billing account when persisting
-          const billInsertArgs = billInsertStub.mock.calls[0]
+          expect(persistBillDataDalStub).toHaveBeenCalledOnce()
 
-          expect(billInsertStub).toHaveBeenCalledOnce()
-          expect(billInsertArgs[0]).toMatchObject({
+          const [bill, billLicences, transactions] = persistBillDataDalStub.mock.calls[0]
+
+          // NOTE: We pass a single bill per billing account when persisting
+          expect(bill).toMatchObject({
             accountNumber: billingAccount.accountNumber,
             address: {}, // Address is set to an empty object for SROC billing invoices
             billingAccountId: billingAccount.id,
@@ -173,25 +159,19 @@ describe('Bill Runs - Two-part Tariff - Process Billing Period service', () => {
           })
 
           // NOTE: A bill may have multiple bill licences, so we always pass them as an array
-          const billLicenceInsertArgs = billLicenceInsertStub.mock.calls[0]
-
-          expect(billLicenceInsertStub).toHaveBeenCalledOnce()
-          expect(billLicenceInsertArgs[0]).toHaveLength(1)
-          expect(billLicenceInsertArgs[0][0]).toMatchObject({
-            billId: billInsertArgs[0].id,
+          expect(billLicences).toHaveLength(1)
+          expect(billLicences[0]).toMatchObject({
+            billId: bill.id,
             licenceId: licence.id,
             licenceRef: licence.licenceRef
           })
 
           // NOTE: And for performance reasons, we pass _all_ transactions for all bill licences at once
-          const transactionInsertArgs = transactionInsertStub.mock.calls[0]
-
-          expect(transactionInsertStub).toHaveBeenCalledOnce()
-          expect(transactionInsertArgs[0]).toHaveLength(2)
+          expect(transactions).toHaveLength(2)
 
           // We just check that on of the transactions being persisted is linked to the records we expect
-          expect(transactionInsertArgs[0][0].billLicenceId).toEqual(billLicenceInsertArgs[0][0].id)
-          expect(transactionInsertArgs[0][0].externalId).toEqual('7e752fa6-a19c-4779-b28c-6e536f028795')
+          expect(transactions[0].billLicenceId).toEqual(billLicences[0].id)
+          expect(transactions[0].externalId).toEqual('7e752fa6-a19c-4779-b28c-6e536f028795')
         })
       })
 
@@ -213,7 +193,7 @@ describe('Bill Runs - Two-part Tariff - Process Billing Period service', () => {
 
             expect(result).toBe(false)
 
-            expect(billInsertStub).not.toHaveBeenCalled()
+            expect(persistBillDataDalStub).not.toHaveBeenCalled()
           })
         })
 
@@ -229,7 +209,7 @@ describe('Bill Runs - Two-part Tariff - Process Billing Period service', () => {
 
             expect(result).toBe(false)
 
-            expect(billInsertStub).not.toHaveBeenCalled()
+            expect(persistBillDataDalStub).not.toHaveBeenCalled()
           })
         })
       })
