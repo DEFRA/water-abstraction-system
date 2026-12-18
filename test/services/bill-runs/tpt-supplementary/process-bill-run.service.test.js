@@ -2,12 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import GlobalNotifierStub from 'water-abstraction-engine/test/stubs/global-notifier.stub.js'
 import * as AssignBillRunToLicencesDal from '../../../../src/dal/bill-runs/assign-bill-run-to-licences.dal.js'
 import * as ErrorBillRunDal from '../../../../src/dal/bill-runs/error-bill-run.dal.js'
 import * as GenerateBillRunService from '../../../../src/services/bill-runs/tpt-supplementary/generate-bill-run.service.js'
 import * as MatchAndAllocateService from '../../../../src/services/bill-runs/match/match-and-allocate.service.js'
+import * as UpdateStatusDal from '../../../../src/dal/bill-runs/update-status.dal.js'
 
 // Thing under test
 import ProcessBillRunService from '../../../../src/services/bill-runs/tpt-supplementary/process-bill-run.service.js'
@@ -16,16 +16,11 @@ describe('Bill Runs - TPT Supplementary - Process Bill Run service', () => {
   const billingPeriods = [{ endDate: new Date('2024-03-31'), startDate: new Date('2023-04-01') }]
   const billRun = { id: '410c84a5-39d3-441a-97ca-6104e14d00a2' }
 
-  let billRunPatchStub
   let notifierStub
+  let updateStatusDalStub
 
   beforeEach(async () => {
-    billRunPatchStub = vi.fn().mockResolvedValue()
-
-    vi.spyOn(BillRunModel, 'query').mockReturnValue({
-      findById: vi.fn().mockReturnThis(),
-      patch: billRunPatchStub
-    })
+    updateStatusDalStub = vi.spyOn(UpdateStatusDal, 'default').mockResolvedValue()
 
     // BaseRequest depends on the GlobalNotifier to have been set. This happens in the GlobalNotifierPlugin
     // when the app starts up and the plugin is registered. As we're not creating an instance of Hapi server in this
@@ -54,8 +49,8 @@ describe('Bill Runs - TPT Supplementary - Process Bill Run service', () => {
       it('sets the bill run status only to "processing"', async () => {
         await ProcessBillRunService(billRun, billingPeriods)
 
-        expect(billRunPatchStub).toHaveBeenCalledOnce()
-        expect(billRunPatchStub.mock.calls[0][0]).toEqual({ status: 'processing' })
+        expect(updateStatusDalStub).toHaveBeenCalledOnce()
+        expect(updateStatusDalStub).toHaveBeenCalledWith(billRun.id, 'processing')
       })
 
       it('skips to "generating" the bill run', async () => {
@@ -88,9 +83,9 @@ describe('Bill Runs - TPT Supplementary - Process Bill Run service', () => {
       it('sets the bill run status first to "processing" and then to "review"', async () => {
         await ProcessBillRunService(billRun, billingPeriods)
 
-        expect(billRunPatchStub).toHaveBeenCalledTimes(2)
-        expect(billRunPatchStub.mock.calls[0][0]).toEqual({ status: 'processing' })
-        expect(billRunPatchStub.mock.calls[1][0]).toEqual({ status: 'review' })
+        expect(updateStatusDalStub).toHaveBeenCalledTimes(2)
+        expect(updateStatusDalStub).toHaveBeenNthCalledWith(1, billRun.id, 'processing')
+        expect(updateStatusDalStub).toHaveBeenNthCalledWith(2, billRun.id, 'review')
       })
 
       it('does not skip to "generating" the bill run', async () => {

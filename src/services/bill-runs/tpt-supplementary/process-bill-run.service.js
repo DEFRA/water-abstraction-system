@@ -3,13 +3,13 @@
  * @module ProcessBillRunService
  */
 
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import { calculateAndLogTimeTaken, currentTimeInNanoseconds } from 'water-abstraction-engine/lib/general.lib.js'
 
 import AssignBillRunToLicencesDal from '../../../dal/bill-runs/assign-bill-run-to-licences.dal.js'
 import ErrorBillRunDal from '../../../dal/bill-runs/error-bill-run.dal.js'
 import GenerateBillRunService from '../tpt-supplementary/generate-bill-run.service.js'
 import MatchAndAllocateService from '../match/match-and-allocate.service.js'
+import UpdateStatusDal from '../../../dal/bill-runs/update-status.dal.js'
 
 /**
  * Process a two-part tariff supplementary bill run for the given billing period
@@ -36,7 +36,7 @@ export default async function processBillRunService(billRun, billingPeriods) {
   try {
     const startTime = currentTimeInNanoseconds()
 
-    await _updateStatus(billRunId, 'processing')
+    await UpdateStatusDal(billRunId, 'processing')
 
     await AssignBillRunToLicencesDal(billRunId)
 
@@ -50,7 +50,7 @@ export default async function processBillRunService(billRun, billingPeriods) {
     // These won't be picked up by match and allocate, but we still need to include them when we come to generate the
     // bill run so we can assess if a credit is required.
     if (populated) {
-      await _updateStatus(billRunId, 'review')
+      await UpdateStatusDal(billRunId, 'review')
     } else {
       // When no licences were found to match and allocate, we can immediately proceed to the next step in the bill run
       // process. We don't await it, even though as far as the user is concerned control has already been passed back to
@@ -64,8 +64,4 @@ export default async function processBillRunService(billRun, billingPeriods) {
     await ErrorBillRunDal(billRunId)
     globalThis.GlobalNotifier.omfg('Process bill run failed', { billRun }, error)
   }
-}
-
-async function _updateStatus(billRunId, status) {
-  await BillRunModel.query().findById(billRunId).patch({ status })
 }
