@@ -4,11 +4,7 @@
  */
 
 import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
-import {
-  calculateAndLogTimeTaken,
-  currentTimeInNanoseconds,
-  timestampForPostgres
-} from 'water-abstraction-engine/lib/general.lib.js'
+import { calculateAndLogTimeTaken, currentTimeInNanoseconds } from 'water-abstraction-engine/lib/general.lib.js'
 
 import BillRunError from '../../../errors/bill-run.error.js'
 import ErrorBillRunDal from '../../../dal/bill-runs/error-bill-run.dal.js'
@@ -16,6 +12,7 @@ import FetchBillingAccountsDal from '../../../dal/bill-runs/two-part-tariff/fetc
 import GenerateBillRunRequest from '../../../requests/charging-module/generate-bill-run.request.js'
 import ProcessBillingPeriodService from './process-billing-period.service.js'
 import RefreshBillRunRequest from '../../../requests/legacy/refresh-bill-run.request.js'
+import UpdateStatusDal from '../../../dal/bill-runs/update-status.dal.js'
 
 /**
  * Generates an annual two-part tariff bill run after the users have completed reviewing its match & allocate results
@@ -91,7 +88,7 @@ async function _finaliseBillRun(billRun, billRunPopulated) {
   // If there are no bill licences then the bill run is considered empty. We just need to set the status to indicate
   // this in the UI
   if (!billRunPopulated) {
-    await BillRunModel.query().findById(billRun.id).patch({ status: 'empty', updatedAt: timestampForPostgres() })
+    await UpdateStatusDal(billRun.id, 'empty')
 
     return
   }
