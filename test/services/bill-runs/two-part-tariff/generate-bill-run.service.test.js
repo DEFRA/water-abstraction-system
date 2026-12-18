@@ -2,16 +2,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Test helpers
+import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import BillRunError from '../../../../src/errors/bill-run.error.js'
 
 // Things we need to stub
-import BillRunModel from 'water-abstraction-engine/models/bill-run.model.js'
 import GlobalNotifierStub from 'water-abstraction-engine/test/stubs/global-notifier.stub.js'
 import * as ChargingModuleGenerateRequest from '../../../../src/requests/charging-module/generate-bill-run.request.js'
 import * as ErrorBillRunDal from '../../../../src/dal/bill-runs/error-bill-run.dal.js'
-import * as FetchBillingAccountsService from '../../../../src/services/bill-runs/two-part-tariff/fetch-billing-accounts.service.js'
+import * as FetchBillingAccountsDal from '../../../../src/dal/bill-runs/two-part-tariff/fetch-billing-accounts.dal.js'
 import * as LegacyRefreshBillRunRequest from '../../../../src/requests/legacy/refresh-bill-run.request.js'
 import * as ProcessBillingPeriodService from '../../../../src/services/bill-runs/two-part-tariff/process-billing-period.service.js'
+import * as UpdateStatusDal from '../../../../src/dal/bill-runs/update-status.dal.js'
 
 // Thing under test
 import GenerateBillRunService from '../../../../src/services/bill-runs/two-part-tariff/generate-bill-run.service.js'
@@ -25,16 +26,11 @@ describe('Bill Runs - Two Part Tariff - Generate Bill Run service', () => {
     toFinancialYearEnding: 2023
   }
 
-  let billRunPatchStub
   let notifierStub
+  let updateStatusDalStub
 
   beforeEach(async () => {
-    billRunPatchStub = vi.fn().mockResolvedValue()
-
-    vi.spyOn(BillRunModel, 'query').mockReturnValue({
-      findById: vi.fn().mockReturnThis(),
-      patch: billRunPatchStub
-    })
+    updateStatusDalStub = vi.spyOn(UpdateStatusDal, 'default').mockResolvedValue()
 
     // BaseRequest depends on the GlobalNotifier to have been set. This happens in the GlobalNotifierPlugin
     // when the app starts up and the plugin is registered. As we're not creating an instance of Hapi server in this
@@ -54,7 +50,7 @@ describe('Bill Runs - Two Part Tariff - Generate Bill Run service', () => {
       // We stub FetchTwoPartTariffBillingAccountsService to return no results in all scenarios because it is the result
       // of ProcessBillingPeriodService which determines if there is anything to bill. We change the stub of that
       // service to dictate the scenario we're trying to test.
-      vi.spyOn(FetchBillingAccountsService, 'default').mockResolvedValue([])
+      vi.spyOn(FetchBillingAccountsDal, 'default').mockResolvedValue([])
     })
 
     describe('but there is nothing to bill', () => {
@@ -65,8 +61,8 @@ describe('Bill Runs - Two Part Tariff - Generate Bill Run service', () => {
       it('sets the bill run status to "empty"', async () => {
         await GenerateBillRunService(billRun)
 
-        expect(billRunPatchStub).toHaveBeenCalledOnce()
-        expect(billRunPatchStub.mock.calls[0][0]).toMatchObject({ status: 'empty' })
+        expect(updateStatusDalStub).toHaveBeenCalledOnce()
+        expect(updateStatusDalStub).toHaveBeenCalledWith(billRun.id, 'empty')
       })
     })
 
@@ -106,7 +102,7 @@ describe('Bill Runs - Two Part Tariff - Generate Bill Run service', () => {
       beforeEach(() => {
         thrownError = new Error('ERROR')
 
-        vi.spyOn(FetchBillingAccountsService, 'default').mockRejectedValue(thrownError)
+        vi.spyOn(FetchBillingAccountsDal, 'default').mockRejectedValue(thrownError)
       })
 
       it('calls ErrorBillRunDal with appropriate error code', async () => {
@@ -136,7 +132,7 @@ describe('Bill Runs - Two Part Tariff - Generate Bill Run service', () => {
         beforeEach(() => {
           thrownError = new BillRunError(new Error(), BillRunModel.errorCodes.failedToPrepareTransactions)
 
-          vi.spyOn(FetchBillingAccountsService, 'default').mockResolvedValue([])
+          vi.spyOn(FetchBillingAccountsDal, 'default').mockResolvedValue([])
           vi.spyOn(ProcessBillingPeriodService, 'default').mockRejectedValue(thrownError)
         })
 
@@ -167,7 +163,7 @@ describe('Bill Runs - Two Part Tariff - Generate Bill Run service', () => {
       beforeEach(() => {
         thrownError = new Error('ERROR')
 
-        vi.spyOn(FetchBillingAccountsService, 'default').mockResolvedValue([])
+        vi.spyOn(FetchBillingAccountsDal, 'default').mockResolvedValue([])
         vi.spyOn(ProcessBillingPeriodService, 'default').mockResolvedValue(true)
         vi.spyOn(ChargingModuleGenerateRequest, 'default').mockRejectedValue(thrownError)
       })

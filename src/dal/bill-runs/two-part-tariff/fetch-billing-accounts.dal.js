@@ -1,6 +1,6 @@
 /**
  * Fetches all billing accounts linked to a bill run to be processed as part of annual two-part tariff billing
- * @module FetchBillingAccountsService
+ * @module FetchBillingAccountsDal
  */
 
 import BillingAccountModel from 'water-abstraction-engine/models/billing-account.model.js'
@@ -28,7 +28,7 @@ import Objection from 'water-abstraction-engine/wrappers/objection.wrapper.js'
  * licence, charge version, charge element etc records, plus the two-part tariff review details needed to generate the
  * bill run
  */
-export default async function fetchBillingAccountsService(billRunId) {
+export default async function fetchBillingAccountsDal(billRunId) {
   return BillingAccountModel.query()
     .select(['billingAccounts.id', 'billingAccounts.accountNumber'])
     .whereExists(_whereBillingAccountExistsClause(billRunId))
