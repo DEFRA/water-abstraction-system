@@ -17,7 +17,7 @@ import ReviewChargeVersionHelper from 'water-abstraction-engine/test/helpers/rev
 import ReviewLicenceHelper from 'water-abstraction-engine/test/helpers/review-licence.helper.js'
 
 // Thing under test
-import FetchBillingAccountsService from '../../../../src/services/bill-runs/two-part-tariff/fetch-billing-accounts.service.js'
+import FetchBillingAccountsDal from '../../../../src/dal/bill-runs/two-part-tariff/fetch-billing-accounts.dal.js'
 
 // NOTE: These are declared outside the describe to make them accessible to our `_cleanUp()` function
 let billRun
@@ -31,7 +31,7 @@ let reviewChargeElement
 let reviewChargeReference
 let reviewChargeVersion
 
-describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts service', () => {
+describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts dal', () => {
   let chargeCategory
   let region
 
@@ -89,7 +89,7 @@ describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts service', () => {
 
   describe('when there are billing accounts that are linked to the bill run', () => {
     it('returns the applicable billing accounts', async () => {
-      const results = await FetchBillingAccountsService(billRun.id)
+      const results = await FetchBillingAccountsDal(billRun.id)
 
       expect(results).toHaveLength(1)
 
@@ -101,7 +101,7 @@ describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts service', () => {
     describe('and each billing account', () => {
       describe('for the charge versions property', () => {
         it('returns the applicable charge versions', async () => {
-          const results = await FetchBillingAccountsService(billRun.id)
+          const results = await FetchBillingAccountsDal(billRun.id)
 
           const { chargeVersions } = results[0]
 
@@ -115,7 +115,7 @@ describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts service', () => {
 
         describe('and against each charge version', () => {
           it('includes the licence', async () => {
-            const results = await FetchBillingAccountsService(billRun.id)
+            const results = await FetchBillingAccountsDal(billRun.id)
 
             const { licence } = results[0].chargeVersions[0]
 
@@ -131,7 +131,7 @@ describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts service', () => {
           })
 
           it('includes the applicable charge references', async () => {
-            const results = await FetchBillingAccountsService(billRun.id)
+            const results = await FetchBillingAccountsDal(billRun.id)
 
             const { chargeReferences } = results[0].chargeVersions[0]
 
@@ -146,7 +146,7 @@ describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts service', () => {
 
           describe('and against each charge reference', () => {
             it('includes the charge category', async () => {
-              const results = await FetchBillingAccountsService(billRun.id)
+              const results = await FetchBillingAccountsDal(billRun.id)
 
               const { chargeCategory: result } = results[0].chargeVersions[0].chargeReferences[0]
 
@@ -156,7 +156,7 @@ describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts service', () => {
             })
 
             it('includes the review charge references', async () => {
-              const results = await FetchBillingAccountsService(billRun.id)
+              const results = await FetchBillingAccountsDal(billRun.id)
 
               const { reviewChargeReferences: result } = results[0].chargeVersions[0].chargeReferences[0]
 
@@ -167,7 +167,7 @@ describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts service', () => {
             })
 
             it('includes the charge elements', async () => {
-              const results = await FetchBillingAccountsService(billRun.id)
+              const results = await FetchBillingAccountsDal(billRun.id)
 
               const { chargeElements: result } = results[0].chargeVersions[0].chargeReferences[0]
 
@@ -180,7 +180,7 @@ describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts service', () => {
 
             describe('and against each charge element', () => {
               it('includes the review charge elements', async () => {
-                const results = await FetchBillingAccountsService(billRun.id)
+                const results = await FetchBillingAccountsDal(billRun.id)
 
                 const { reviewChargeElements: result } =
                   results[0].chargeVersions[0].chargeReferences[0].chargeElements[0]
@@ -197,7 +197,7 @@ describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts service', () => {
 
   describe('when there are billing accounts not linked to the bill run', () => {
     it('does not include them in the results', async () => {
-      const results = await FetchBillingAccountsService(billRun.id)
+      const results = await FetchBillingAccountsDal(billRun.id)
 
       expect(results).toHaveLength(1)
 
@@ -208,7 +208,7 @@ describe('Bill Runs - Two Part Tariff - Fetch Billing Accounts service', () => {
 
   describe('when there are no billing accounts at all (no results)', () => {
     it('returns no results', async () => {
-      const results = await FetchBillingAccountsService('1c1f7af5-9cba-47a7-8fc4-2c03b0d1124d')
+      const results = await FetchBillingAccountsDal('1c1f7af5-9cba-47a7-8fc4-2c03b0d1124d')
 
       expect(results).toHaveLength(0)
     })
