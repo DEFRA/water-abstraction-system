@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import * as TwoPartTariffSupplementarySeeder from '../../../support/seeders/two-part-tariff-supplementary.seeder.js'
 
 // Thing under test
-import FetchBillingAccountsService from '../../../../src/services/bill-runs/tpt-supplementary/fetch-billing-accounts.service.js'
+import FetchBillingAccountsDal from '../../../../src/dal/bill-runs/tpt-supplementary/fetch-billing-accounts.dal.js'
 
-describe('Bill Runs - TPT Supplementary - Fetch Billing Accounts service', () => {
+describe('Bill Runs - TPT Supplementary - Fetch Billing Accounts dal', () => {
   let seedData
 
   afterEach(async () => {
@@ -21,7 +21,7 @@ describe('Bill Runs - TPT Supplementary - Fetch Billing Accounts service', () =>
       })
 
       it('returns the applicable billing account, charge information, and review results', async () => {
-        const results = await FetchBillingAccountsService(seedData.billRun.id, seedData.billingPeriod)
+        const results = await FetchBillingAccountsDal(seedData.billRun.id, seedData.billingPeriod)
 
         expect(results).toHaveLength(1)
 
@@ -102,7 +102,7 @@ describe('Bill Runs - TPT Supplementary - Fetch Billing Accounts service', () =>
       })
 
       it('returns both billing accounts, charge information, and review results for the applicable charge version', async () => {
-        const results = await FetchBillingAccountsService(seedData.billRun.id, seedData.billingPeriod)
+        const results = await FetchBillingAccountsDal(seedData.billRun.id, seedData.billingPeriod)
 
         expect(results).toHaveLength(2)
 
@@ -215,7 +215,7 @@ describe('Bill Runs - TPT Supplementary - Fetch Billing Accounts service', () =>
       })
 
       it('returns the applicable billing account, just the chargeable charge information, but no review results', async () => {
-        const results = await FetchBillingAccountsService(seedData.billRun.id, seedData.billingPeriod)
+        const results = await FetchBillingAccountsDal(seedData.billRun.id, seedData.billingPeriod)
 
         expect(results).toHaveLength(1)
 
@@ -258,7 +258,7 @@ describe('Bill Runs - TPT Supplementary - Fetch Billing Accounts service', () =>
       })
 
       it('returns the applicable billing account, both sets of charge information, but no review results', async () => {
-        const results = await FetchBillingAccountsService(seedData.billRun.id, seedData.billingPeriod)
+        const results = await FetchBillingAccountsDal(seedData.billRun.id, seedData.billingPeriod)
 
         expect(results).toHaveLength(1)
 
@@ -326,7 +326,7 @@ describe('Bill Runs - TPT Supplementary - Fetch Billing Accounts service', () =>
     })
 
     it('does not duplicate the results', async () => {
-      const results = await FetchBillingAccountsService(seedData.billRun.id, seedData.billingPeriod)
+      const results = await FetchBillingAccountsDal(seedData.billRun.id, seedData.billingPeriod)
 
       expect(results).toHaveLength(1)
 
@@ -630,7 +630,7 @@ describe('Bill Runs - TPT Supplementary - Fetch Billing Accounts service', () =>
 
   describe('when there are no billing accounts at all (no results)', () => {
     it('returns no results', async () => {
-      const results = await FetchBillingAccountsService('1c1f7af5-9cba-47a7-8fc4-2c03b0d1124d', seedData.billingPeriod)
+      const results = await FetchBillingAccountsDal('1c1f7af5-9cba-47a7-8fc4-2c03b0d1124d', seedData.billingPeriod)
 
       expect(results).toHaveLength(0)
     })

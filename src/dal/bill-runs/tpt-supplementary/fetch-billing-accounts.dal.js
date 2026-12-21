@@ -1,6 +1,6 @@
 /**
  * Fetches all billing accounts linked to a bill run to be processed as part of supplementary two-part tariff billing
- * @module FetchBillingAccountsService
+ * @module FetchBillingAccountsDal
  */
 
 import BillingAccountModel from 'water-abstraction-engine/models/billing-account.model.js'
@@ -51,7 +51,7 @@ import Objection from 'water-abstraction-engine/wrappers/objection.wrapper.js'
  * @returns {Promise<object[]>} An array of 'billing accounts to be billed and their relevant licence, charge version,
  * charge element etc records, plus the two-part tariff review details needed to generate the bill run
  */
-export default async function fetchBillingAccountsService(billRunId, billingPeriod) {
+export default async function fetchBillingAccountsDal(billRunId, billingPeriod) {
   return _fetch(billRunId, billingPeriod)
 }
 
